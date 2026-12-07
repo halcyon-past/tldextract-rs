@@ -2,6 +2,8 @@
 
 ## From PyPI
 
+Install [`tldextract-rs` from PyPI](https://pypi.org/project/tldextract-rs/):
+
 ```bash
 pip install tldextract-rs
 ```
