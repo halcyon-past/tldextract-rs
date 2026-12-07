@@ -38,6 +38,10 @@ Requires Python 3.10–3.13 (including free-threaded `3.13t`). Pre-built `abi3` 
 
 ## Quick Start
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/halcyon-past/tldextract-rs/main/docs/assets/demo.gif" alt="tldextract-rs 1-line drop-in swap and 1M URL benchmark demo" width="100%" />
+</p>
+
 ### 1-Line Drop-In Swap
 
 ```python

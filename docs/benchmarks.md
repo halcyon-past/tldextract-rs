@@ -5,6 +5,8 @@ description: Cold-start latency, peak RSS memory, single-URL loop, and multi-cor
 
 # Benchmarks
 
+![tldextract-rs 1-line drop-in swap and 1M URL benchmark demo](assets/demo.gif)
+
 `tldextract-rs` includes a subprocess-isolated benchmark suite at [`benchmarks/bench_tldextract.py`](https://github.com/halcyon-past/tldextract-rs/blob/main/benchmarks/bench_tldextract.py) that compares `tldextract_rs` against upstream `tldextract`.
 
 ---
