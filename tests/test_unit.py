@@ -98,6 +98,10 @@ def test_extract_result_private_constructor_and_ipv4_ipv6() -> None:
     assert ip6.registered_domain == ""
     assert ip6.fqdn == ""
 
+    ip6_zone = extract("http://[fe80::1%eth0]:8080/path")
+    assert ip6_zone.ipv6 == "fe80::1%eth0"
+    assert extract("http://[fe80::1%]/path").ipv6 == ""
+
 
 def test_tldextract_configuration_and_validation() -> None:
     with pytest.raises(ValueError, match="Public Suffix List"):

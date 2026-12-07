@@ -9,6 +9,7 @@ import math
 import os
 import re
 import sys
+import tempfile
 import time
 import urllib.request
 from collections.abc import Sequence
@@ -115,10 +116,17 @@ def _maybe_notify_update(no_update_check: bool) -> None:
             if isinstance(val, str):
                 latest = val
                 cache_path.parent.mkdir(parents=True, exist_ok=True)
-                cache_path.write_text(
-                    json.dumps({"checked_at": now, "latest": latest}),
+                with tempfile.NamedTemporaryFile(
+                    mode="w",
                     encoding="utf-8",
-                )
+                    dir=cache_path.parent,
+                    prefix=".update_check_",
+                    suffix=".tmp",
+                    delete=False,
+                ) as tmp:
+                    tmp.write(json.dumps({"checked_at": now, "latest": latest}))
+                    tmp_path = Path(tmp.name)
+                os.replace(tmp_path, cache_path)
         except (OSError, ValueError, TypeError, AttributeError, http.client.HTTPException):
             return
 

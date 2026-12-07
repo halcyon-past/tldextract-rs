@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import urllib.parse
-from collections.abc import Iterator, Sequence
+from collections.abc import Iterable, Iterator
 from os import PathLike
 from typing import Any
 
@@ -55,10 +55,10 @@ class TLDExtract:
     def __init__(
         self,
         cache_dir: str | PathLike[str] | None = None,
-        suffix_list_urls: Sequence[str] | None = None,
+        suffix_list_urls: Iterable[str] | None = None,
         fallback_to_snapshot: bool = True,
         include_psl_private_domains: bool = False,
-        extra_suffixes: Sequence[str] | None = None,
+        extra_suffixes: Iterable[str] | None = None,
         cache_fetch_timeout: str | float | None = None,
     ) -> None: ...
     def __call__(
@@ -80,12 +80,12 @@ class TLDExtract:
     ) -> ExtractResult: ...
     def extract_many(
         self,
-        urls: Sequence[str],
+        urls: Iterable[str],
         include_psl_private_domains: bool | None = None,
     ) -> list[ExtractResult]: ...
     def extract_domains_many(
         self,
-        urls: Sequence[str],
+        urls: Iterable[str],
         include_psl_private_domains: bool | None = None,
     ) -> list[str]: ...
     def update(self, fetch_now: bool = False, session: Any = None) -> None: ...
@@ -97,10 +97,10 @@ def extract(
     include_psl_private_domains: bool | None = None,
 ) -> ExtractResult: ...
 def extract_many(
-    urls: Sequence[str],
+    urls: Iterable[str],
     include_psl_private_domains: bool | None = None,
 ) -> list[ExtractResult]: ...
 def extract_domains_many(
-    urls: Sequence[str],
+    urls: Iterable[str],
     include_psl_private_domains: bool | None = None,
 ) -> list[str]: ...

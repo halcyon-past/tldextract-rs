@@ -81,10 +81,16 @@ pub fn normalize_idn_dots(netloc: &str) -> Cow<'_, str> {
     }
 }
 
-/// Returns `true` if `inner` (without surrounding `[` and `]`) is a valid IPv6 address.
+/// Returns `true` if `inner` (without surrounding `[` and `]`) is a valid IPv6 address,
+/// optionally with an RFC 6874 `%zone_id` suffix.
 #[inline]
 pub fn looks_like_ipv6(inner: &str) -> bool {
-    inner.parse::<Ipv6Addr>().is_ok()
+    let addr_part = match inner.split_once('%') {
+        Some((addr, zone)) if !zone.is_empty() && !zone.contains('%') => addr,
+        Some(_) => return false,
+        None => inner,
+    };
+    addr_part.parse::<Ipv6Addr>().is_ok()
 }
 
 /// Returns `true` if `labels` represent a valid IPv4 address without leading zeros.
