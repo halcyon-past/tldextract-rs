@@ -5,8 +5,8 @@
 # tldextract-rs
 
 [![CI](https://github.com/halcyon-past/tldextract-rs/actions/workflows/ci.yml/badge.svg)](https://github.com/halcyon-past/tldextract-rs/actions/workflows/ci.yml)
-[![PyPI version](https://img.shields.io/pypi/v/tldextract-rs.svg)](https://pypi.org/project/tldextract-rs/)
-[![Python versions](https://img.shields.io/pypi/pyversions/tldextract-rs.svg)](https://pypi.org/project/tldextract-rs/)
+[![PyPI version](https://img.shields.io/pypi/v/tldextract-rs)](https://pypi.org/project/tldextract-rs/)
+[![Python versions](https://img.shields.io/pypi/pyversions/tldextract-rs)](https://pypi.org/project/tldextract-rs/)
 [![forbid(unsafe_code)](https://img.shields.io/badge/rust-forbid(unsafe__code)-brightgreen.svg)](https://tldextract-rs.aritro.cloud/adr/0004-zero-unsafe-and-zero-python-deps/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
