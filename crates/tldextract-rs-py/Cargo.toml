@@ -1,0 +1,19 @@
+[package]
+name = "tldextract-rs-py"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+description = "PyO3 Python bindings for tldextract-rs."
+
+[lib]
+name = "_tldextract_rs"
+crate-type = ["cdylib"]
+
+[dependencies]
+tldextract-rs-core = { path = "../tldextract-rs-core" }
+pyo3.workspace = true
+rayon.workspace = true

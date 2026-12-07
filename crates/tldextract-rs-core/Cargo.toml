@@ -1,0 +1,16 @@
+[package]
+name = "tldextract-rs-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+description.workspace = true
+build = "build.rs"
+
+[dependencies]
+idna.workspace = true
+rayon.workspace = true
+thiserror.workspace = true

@@ -1,0 +1,114 @@
+[build-system]
+requires = ["maturin>=1.7,<2.0"]
+build-backend = "maturin"
+
+[project]
+name = "tldextract-rs"
+version = "0.1.0"
+description = "Blazing-fast, zero-dependency Rust drop-in replacement for tldextract. Extract subdomains, domains, and public suffixes 100x faster—with 1-line swap and GIL-free batching."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+authors = [
+    { name = "Aritro Saha", email = "aritrosaha2025@gmail.com" },
+]
+maintainers = [
+    { name = "Aritro Saha", email = "aritrosaha2025@gmail.com" },
+]
+keywords = [
+    "tldextract",
+    "tld",
+    "public-suffix-list",
+    "psl",
+    "url-parsing",
+    "domain",
+    "subdomain",
+    "rust",
+    "pyo3",
+    "web-scraping",
+    "crawler",
+    "cybersecurity",
+    "threat-intel",
+    "rag",
+    "etl",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: Free Threading :: 1 - Unstable",
+    "Programming Language :: Rust",
+    "Topic :: Internet :: WWW/HTTP",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Typing :: Typed",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+    "hypothesis>=6.100",
+    "maturin>=1.7,<2.0",
+    "mkdocs>=1.6",
+    "mkdocs-material>=9.5",
+    "mypy>=1.11",
+    "psutil>=6.0",
+    "pytest>=8.0",
+    "pytest-cov>=5.0",
+    "ruff>=0.8",
+    "tldextract>=5.1",
+]
+
+[project.scripts]
+tldextract-rs = "tldextract_rs.__main__:main"
+
+[project.urls]
+Homepage = "https://github.com/halcyon-past/tldextract-rs"
+Documentation = "https://halcyon-past.github.io/tldextract-rs/"
+Repository = "https://github.com/halcyon-past/tldextract-rs"
+Issues = "https://github.com/halcyon-past/tldextract-rs/issues"
+Changelog = "https://github.com/halcyon-past/tldextract-rs/blob/main/CHANGELOG.md"
+
+[tool.maturin]
+python-source = "python"
+module-name = "tldextract_rs._tldextract_rs"
+manifest-path = "crates/tldextract-rs-py/Cargo.toml"
+features = ["pyo3/extension-module", "pyo3/abi3-py310"]
+strip = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra -q"
+markers = [
+    "regression: end-to-end user journey tests via public API and installed CLI",
+]
+
+[tool.coverage.run]
+source = ["python/tldextract_rs"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false
+fail_under = 90
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+src = ["python", "tests", "benchmarks"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+warn_unused_configs = true
+mypy_path = "python"
+packages = ["tldextract_rs"]

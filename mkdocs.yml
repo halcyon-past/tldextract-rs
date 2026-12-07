@@ -1,0 +1,64 @@
+site_name: tldextract-rs
+site_description: Blazing-fast, zero-dependency Rust drop-in replacement for Python's tldextract.
+site_url: https://halcyon-past.github.io/tldextract-rs/
+repo_url: https://github.com/halcyon-past/tldextract-rs
+repo_name: halcyon-past/tldextract-rs
+edit_uri: edit/main/docs/
+
+theme:
+  name: material
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: teal
+      accent: teal
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: teal
+      accent: teal
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - navigation.sections
+    - navigation.footer
+    - content.code.copy
+    - content.action.edit
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/halcyon-past/tldextract-rs
+    - icon: fontawesome/brands/python
+      link: https://pypi.org/project/tldextract-rs/
+
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.tabbed:
+      alternate_style: true
+  - toc:
+      permalink: true
+
+nav:
+  - Home: index.md
+  - Installation: installation.md
+  - Usage Guide: usage.md
+  - API Reference: api.md
+  - CLI Reference: cli.md
+  - Benchmarks: benchmarks.md
+  - FAQ: faq.md
+  - Architecture Decisions:
+      - Overview: adr/README.md
+      - 0001 Rust Core & PyO3 Workspace: adr/0001-rust-core-pyo3-workspace-split.md
+      - 0002 Static Compile-Time PSL Trie: adr/0002-static-compile-time-psl-trie.md
+      - 0003 GIL-Released Batch & Fast Path: adr/0003-gil-released-batch-and-domain-fast-path.md
+      - 0004 Zero Unsafe & Zero Python Deps: adr/0004-zero-unsafe-and-zero-python-deps.md
+      - 0005 abi3 Wheels & Offline Default: adr/0005-abi3-wheels-and-offline-snapshot-default.md

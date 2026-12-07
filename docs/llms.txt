@@ -1,0 +1,16 @@
+# tldextract-rs
+
+> Blazing-fast, zero-dependency Rust drop-in replacement for Python's `tldextract`.
+
+`tldextract-rs` provides 100% API and Public Suffix List (PSL) parity with Python's `tldextract`, backed by a `#![forbid(unsafe_code)]` Rust core, a compile-time static PSL trie, and GIL-released multi-core batching via `rayon`.
+
+## Docs
+
+- [Home](https://halcyon-past.github.io/tldextract-rs/)
+- [Installation](https://halcyon-past.github.io/tldextract-rs/installation/)
+- [Usage Guide](https://halcyon-past.github.io/tldextract-rs/usage/)
+- [API Reference](https://halcyon-past.github.io/tldextract-rs/api/)
+- [CLI Reference](https://halcyon-past.github.io/tldextract-rs/cli/)
+- [Benchmarks](https://halcyon-past.github.io/tldextract-rs/benchmarks/)
+- [FAQ](https://halcyon-past.github.io/tldextract-rs/faq/)
+- [Architecture Decision Records](https://halcyon-past.github.io/tldextract-rs/adr/)

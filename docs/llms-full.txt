@@ -1,0 +1,59 @@
+# tldextract-rs — Complete LLM Reference
+
+> Blazing-fast, zero-dependency Rust drop-in replacement for Python's `tldextract`.
+
+## Core Invariants
+
+1. Zero Python runtime dependencies (`dependencies = []`).
+2. `#![forbid(unsafe_code)]` & zero `.unwrap()` / `.expect()` in Rust library code.
+3. 100% upstream `tldextract` API & Public Suffix List (PSL) parity.
+4. Never hold the Python GIL during batch work (`py.allow_threads` + `rayon`).
+5. Static compile-time PSL trie works offline by default (~1–2 MB RAM, ~1–3 ms cold start).
+
+## Installation
+
+```bash
+pip install tldextract-rs
+```
+
+## Quick Start
+
+```python
+import tldextract_rs as tldextract
+
+res = tldextract.extract("https://forums.news.bbc.co.uk/article/123")
+# res.subdomain == "forums.news"
+# res.domain == "bbc"
+# res.suffix == "co.uk"
+# res.registered_domain == "bbc.co.uk"
+# res.fqdn == "forums.news.bbc.co.uk"
+```
+
+## Batch Extraction (GIL-Released)
+
+```python
+from tldextract_rs import extract_domains_many, extract_many
+
+urls = ["https://docs.python.org/3/", "https://sub.example.co.uk/path"]
+results = extract_many(urls)          # list[ExtractResult]
+domains = extract_domains_many(urls)  # list[str] -> ["python.org", "example.co.uk"]
+```
+
+## TLDExtract Configuration
+
+```python
+from tldextract_rs import TLDExtract
+
+extractor = TLDExtract(
+    include_psl_private_domains=True,
+    extra_suffixes=("corp", "internal"),
+)
+res = extractor("https://bucket.s3.amazonaws.com")
+```
+
+## CLI
+
+```bash
+tldextract-rs --json https://forums.news.bbc.co.uk
+cat urls.txt | tldextract-rs --json
+```

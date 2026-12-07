@@ -1,0 +1,30 @@
+name: Bug Report
+description: Report a bug, parity mismatch with upstream tldextract, or unexpected behavior.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Thank you for reporting an issue! Please provide a minimal reproduction.
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: What happened vs. what you expected?
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal Reproduction
+      description: Input URL(s) and Python snippet demonstrating the issue.
+      render: python
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: tldextract-rs version & Python / OS
+      placeholder: "e.g., 0.1.0, Python 3.12, macOS arm64"
+    validations:
+      required: true

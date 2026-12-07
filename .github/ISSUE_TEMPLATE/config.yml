@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security Vulnerability Report
+    url: https://github.com/halcyon-past/tldextract-rs/security/policy
+    about: Please report security issues privately per SECURITY.md.
+  - name: Documentation
+    url: https://halcyon-past.github.io/tldextract-rs/
+    about: Check the docs and FAQ before opening an issue.

@@ -1,1 +1,128 @@
 # tldextract-rs
+
+[![CI](https://github.com/halcyon-past/tldextract-rs/actions/workflows/ci.yml/badge.svg)](https://github.com/halcyon-past/tldextract-rs/actions/workflows/ci.yml)
+[![PyPI version](https://img.shields.io/pypi/v/tldextract-rs.svg)](https://pypi.org/project/tldextract-rs/)
+[![Python versions](https://img.shields.io/pypi/pyversions/tldextract-rs.svg)](https://pypi.org/project/tldextract-rs/)
+[![forbid(unsafe_code)](https://img.shields.io/badge/rust-forbid(unsafe__code)-brightgreen.svg)](https://doc.rust-lang.org/nomicon/meet-safe-and-unsafe.html)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+**Blazing-fast, zero-dependency Rust drop-in replacement for Python's `tldextract`.**
+
+Extract subdomains, domains, and public suffixes 100x+ faster—with a 1-line swap, zero Python runtime dependencies, compile-time Public Suffix List (PSL) trie, and GIL-released multi-core batch processing.
+
+---
+
+## Why `tldextract-rs`?
+
+- **1-line drop-in swap**: `import tldextract_rs as tldextract` — 100% API and PSL parity with upstream `tldextract` (`extract`, `TLDExtract`, `ExtractResult`, `registered_domain`, `fqdn`, `ipv4`, `ipv6`, `is_private`, `include_psl_private_domains`, `extra_suffixes`, `cache_dir`, `suffix_list_urls`).
+- **Zero Python runtime dependencies**: Pure `abi3` Rust extension wheel (`dependencies = []`). No `requests`, no `filelock`, no `idna` Python overhead.
+- **Instant cold start & tiny footprint**: Compile-time static PSL trie baked into the binary (~1–2 MB static PSL trie footprint, ~0.83 ms cold start, offline by default).
+- **GIL-free multi-core batching**: `extract_many()` and the zero-object `extract_domains_many()` fast path release the Python GIL and parallelize across all CPU cores via `rayon`.
+- **Memory-safe & panic-free**: `#![forbid(unsafe_code)]` across the entire Rust workspace; zero `.unwrap()` / `.expect()` in library code.
+
+---
+
+## Installation
+
+```bash
+pip install tldextract-rs
+```
+
+Requires Python 3.10–3.13 (including free-threaded `3.13t`). Pre-built `abi3` wheels are published for Linux (`manylinux` & `musllinux`, `x86_64` & `aarch64`), macOS (`x86_64` & `arm64`), and Windows (`x86_64`).
+
+---
+
+## Quick Start
+
+### 1-Line Drop-In Swap
+
+```python
+import tldextract_rs as tldextract
+
+res = tldextract.extract("https://forums.news.bbc.co.uk/article/123")
+print(res.subdomain)  # 'forums.news'
+print(res.domain)  # 'bbc'
+print(res.suffix)  # 'co.uk'
+print(res.registered_domain)  # 'bbc.co.uk'
+print(res.fqdn)  # 'forums.news.bbc.co.uk'
+```
+
+### Reusable Extractor (`TLDExtract`)
+
+```python
+from tldextract_rs import TLDExtract
+
+extractor = TLDExtract(
+    include_psl_private_domains=True,
+    extra_suffixes=("internal", "corp"),
+)
+res = extractor("https://app.s3.amazonaws.com")
+print(res.domain, res.suffix, res.is_private)
+```
+
+### High-Throughput Batch Extraction (GIL-Released)
+
+```python
+from tldextract_rs import extract_domains_many, extract_many
+
+urls = [
+    "https://docs.python.org/3/",
+    "https://sub.example.co.uk/path?q=1",
+    "http://192.168.1.1:8080/admin",
+]
+
+# Returns list[ExtractResult] in parallel across all CPU cores
+results = extract_many(urls)
+
+# Zero-object fast path: returns list[str] of registered domains directly
+domains = extract_domains_many(urls)
+print(domains)  # ['python.org', 'example.co.uk', '']
+```
+
+### CLI Usage
+
+```bash
+# Extract a single URL (human-readable or JSON)
+tldextract-rs https://forums.news.bbc.co.uk
+tldextract-rs --json https://forums.news.bbc.co.uk
+
+# Stream URLs from stdin
+cat urls.txt | tldextract-rs --json
+```
+
+---
+
+## Benchmarks
+
+Measured on **Apple M3 (8 cores, macOS, Python 3.12)** via [`benchmarks/bench_tldextract.py`](benchmarks/bench_tldextract.py):
+
+| Benchmark | `tldextract` (Python) | `tldextract-rs` (Rust) | Speedup / Delta |
+| :--- | :--- | :--- | :--- |
+| **Cold start + 1st extract** | 88.34 ms | **0.83 ms** | **106.35x faster** |
+| **Peak process RSS (subprocess)** | 43.05 MB | **18.94 MB** | **2.27x smaller RSS** |
+| **Single-URL loop (100k URLs)** | 0.205 s (488k URLs/s) | **0.032 s (3.09M URLs/s)** | **6.33x faster** |
+| **Single-URL loop (1M URLs)** | 2.061 s (485k URLs/s) | **0.330 s (3.03M URLs/s)** | **6.25x faster** |
+| **Batch (`extract_many`, 1M URLs)** | — | **0.173 s (5.78M URLs/s)** | Multi-core `rayon` |
+| **Domain fast path (`extract_domains_many`, 1M URLs)** | — | **0.140 s (7.15M URLs/s)** | Zero-object `rayon` |
+
+See [Benchmarks](docs/benchmarks.md) and [`benchmarks/bench_tldextract.py`](benchmarks/bench_tldextract.py) for methodology and reproducible commands.
+
+---
+
+## Documentation
+
+- [Installation](docs/installation.md)
+- [Usage Guide](docs/usage.md)
+- [API Reference](docs/api.md)
+- [CLI Reference](docs/cli.md)
+- [Benchmarks](docs/benchmarks.md)
+- [FAQ](docs/faq.md)
+- [Architecture Decision Records (ADRs)](docs/adr/README.md)
+
+---
+
+## Contributing & Security
+
+- Read [CONTRIBUTING.md](CONTRIBUTING.md) for local setup (`.venv`, `maturin develop`, `make check`, `pre-commit`).
+- See [SECURITY.md](SECURITY.md) for vulnerability reporting.
+- Licensed under the [MIT License](LICENSE).

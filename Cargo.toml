@@ -1,0 +1,29 @@
+[workspace]
+members = [
+    "crates/tldextract-rs-core",
+    "crates/tldextract-rs-py",
+]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.80"
+license = "MIT"
+authors = ["Aritro Saha <aritrosaha2025@gmail.com>"]
+repository = "https://github.com/halcyon-past/tldextract-rs"
+homepage = "https://github.com/halcyon-past/tldextract-rs"
+description = "Blazing-fast, zero-dependency Rust drop-in replacement for tldextract."
+
+[workspace.dependencies]
+idna = "1.0"
+phf = "0.11"
+rayon = "1.10"
+thiserror = "2.0"
+pyo3 = { version = "0.23", features = ["abi3-py310"] }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+opt-level = 3
+strip = true
