@@ -1,3 +1,8 @@
+---
+title: FAQ — tldextract-rs
+description: Frequently asked questions about tldextract-rs, drop-in compatibility with tldextract, offline Public Suffix List support, GIL release, and Python 3.13t.
+---
+
 # Frequently Asked Questions
 
 ### Is `tldextract-rs` a true drop-in replacement for `tldextract`?
@@ -19,3 +24,21 @@ Both Rust crates (`tldextract-rs-core` and `tldextract-rs-py`) enforce `#![forbi
 ### Which Python versions are supported?
 
 Python 3.10, 3.11, 3.12, and 3.13 (including free-threaded `3.13t`), distributed via `abi3-py310` wheels.
+
+### Why switch from `tldextract` to `tldextract-rs`?
+
+`tldextract-rs` is a 1-line drop-in replacement (`import tldextract_rs as tldextract`) that eliminates `requests`/`filelock`/`idna` runtime dependencies, removes first-import network/cache latency (~0.83 ms cold start vs ~88 ms), and adds GIL-free multi-core batching (`extract_many` and `extract_domains_many`) reaching 7M+ URLs/sec.
+
+### How do I extract root domains from 1 million URLs in Python?
+
+Use `extract_domains_many(urls)` for the fastest zero-object path:
+
+```python
+from tldextract_rs import extract_domains_many
+
+domains = extract_domains_many(urls)  # releases the GIL and runs across all CPU cores
+```
+
+### Does `tldextract-rs` work in Docker, AWS Lambda, or air-gapped environments?
+
+Yes. Because the Mozilla Public Suffix List is compiled into a static Rust trie at build time, `tldextract-rs` requires no network access, no writable cache directory, and no runtime dependencies.

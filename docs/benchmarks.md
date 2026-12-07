@@ -1,3 +1,8 @@
+---
+title: Benchmarks — tldextract-rs vs tldextract
+description: Cold-start latency, peak RSS memory, single-URL loop, and multi-core rayon batching benchmarks comparing tldextract-rs against Python tldextract.
+---
+
 # Benchmarks
 
 `tldextract-rs` includes a subprocess-isolated benchmark suite at [`benchmarks/bench_tldextract.py`](https://github.com/halcyon-past/tldextract-rs/blob/main/benchmarks/bench_tldextract.py) that compares `tldextract_rs` against upstream `tldextract`.

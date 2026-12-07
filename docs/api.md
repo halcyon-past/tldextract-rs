@@ -1,3 +1,8 @@
+---
+title: API Reference — tldextract-rs
+description: Full API reference for extract, extract_many, extract_domains_many, TLDExtract, ExtractResult, and extract_urllib.
+---
+
 # API Reference
 
 ## Module-Level Functions

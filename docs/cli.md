@@ -1,3 +1,8 @@
+---
+title: CLI Reference — tldextract-rs
+description: Command-line usage for tldextract-rs supporting positional URLs, file input, stdin streaming, JSON output, and --domain-only mode.
+---
+
 # CLI Reference
 
 `tldextract-rs` ships with a built-in command-line interface installed as `tldextract-rs` (or runnable via `python -m tldextract_rs`).

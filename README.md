@@ -109,6 +109,15 @@ See [Benchmarks](docs/benchmarks.md) and [`benchmarks/bench_tldextract.py`](benc
 
 ---
 
+## Use Cases
+
+- **Web Crawlers & Scrapers**: Deduplicate hostnames and group crawl queues by `registered_domain` at 7M+ URLs/sec without blocking Python threads.
+- **Cybersecurity & Threat Intelligence**: Normalize IOCs, phishing URLs, IPv4/IPv6 literals, IDNA/Punycode domains, and private suffixes (`s3.amazonaws.com`, `blogspot.com`, `github.io`) in offline/air-gapped pipelines.
+- **RAG & LLM Data Pipelines**: Clean, filter, and attribute millions of scraped web documents per second with zero Python runtime dependencies (`dependencies = []`).
+- **High-Throughput ETL & Serverless (AWS Lambda / Docker)**: ~0.83 ms cold start and no runtime network calls or file locks on first import.
+
+---
+
 ## Documentation
 
 - [Installation](docs/installation.md)

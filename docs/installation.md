@@ -1,3 +1,8 @@
+---
+title: Installation — tldextract-rs
+description: Install tldextract-rs via pip on Linux, macOS, and Windows (Python 3.10–3.13 & 3.13t) with zero runtime dependencies.
+---
+
 # Installation
 
 ## From PyPI

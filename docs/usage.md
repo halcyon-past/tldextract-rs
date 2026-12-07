@@ -1,3 +1,8 @@
+---
+title: Usage Guide — tldextract-rs
+description: Drop-in replacement examples for tldextract, GIL-free extract_many and extract_domains_many batching, private PSL domains, and extra_suffixes.
+---
+
 # Usage Guide
 
 ## 1-Line Drop-In Replacement
