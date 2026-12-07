@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import io
 import json
+import sys
 import urllib.parse
 from pathlib import Path
 from unittest.mock import patch
@@ -225,6 +226,46 @@ def test_iterables_and_pickle_parity() -> None:
     restored = pickle.loads(pickle.dumps(orig))
     assert restored == orig
     assert repr(restored) == repr(orig)
+
+
+def test_cli_update_notice_when_tty_and_cached(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path))
+    monkeypatch.delenv("CI", raising=False)
+    monkeypatch.delenv("TLDEXTRACT_RS_NO_UPDATE_CHECK", raising=False)
+    monkeypatch.setattr(sys.stderr, "isatty", lambda: True)
+
+    fake_body = json.dumps({"info": {"version": "99.0.0"}}).encode("utf-8")
+
+    class _FakeResp:
+        def __enter__(self) -> _FakeResp:
+            return self
+
+        def __exit__(self, *args: object) -> None:
+            return None
+
+        def read(self) -> bytes:
+            return fake_body
+
+    with patch("urllib.request.urlopen", return_value=_FakeResp()):
+        rc = cli_main(["--domain-only", "https://example.com"])
+        assert rc == 0
+
+    captured = capsys.readouterr()
+    assert captured.out.strip() == "example.com"
+    assert "99.0.0" in captured.err
+    assert "pip install --upgrade tldextract-rs" in captured.err
+
+    # Second run uses 24h cache without hitting network; --no-update-check suppresses notice
+    with patch("urllib.request.urlopen", side_effect=AssertionError("should use cache")):
+        rc = cli_main(["--domain-only", "https://example.com"])
+        assert rc == 0
+        assert "99.0.0" in capsys.readouterr().err
+
+        rc = cli_main(["--no-update-check", "--domain-only", "https://example.com"])
+        assert rc == 0
+        assert capsys.readouterr().err == ""
 
 
 def test_extract_urllib_parse_and_split_result() -> None:

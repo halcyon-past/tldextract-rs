@@ -20,7 +20,11 @@ tldextract-rs [OPTIONS] [URL ...]
 | Flag | Description |
 | :--- | :--- |
 | `--json` | Emit one JSON object per input URL instead of space-separated fields. |
+| `--domain-only` | Emit only `registered_domain` (`top_domain_under_public_suffix`). |
+| `-f`, `--file` | Read URLs (one per line) from the given file. |
 | `-p`, `--include-psl-private-domains` | Include PSL private domains (e.g., `blogspot.com`, `s3.amazonaws.com`). |
+| `--no-update-check` | Disable the 24-hour cached PyPI version notice on interactive runs (or set `TLDEXTRACT_RS_NO_UPDATE_CHECK=1`). |
+| `--version` | Show version and exit. |
 | `-h`, `--help` | Show help message and exit. |
 
 ---

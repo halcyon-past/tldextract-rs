@@ -4,11 +4,17 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
+import time
+import urllib.request
 from collections.abc import Sequence
 from pathlib import Path
 
 from tldextract_rs import TLDExtract, __version__
+
+_UPDATE_CHECK_TTL_SECS = 86_400
+_PYPI_JSON_URL = "https://pypi.org/pypi/tldextract-rs/json"
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -45,11 +51,80 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Include PSL private domains (e.g., blogspot.com, s3.amazonaws.com).",
     )
     parser.add_argument(
+        "--no-update-check",
+        action="store_true",
+        help="Disable the cached PyPI version check notice on interactive runs.",
+    )
+    parser.add_argument(
         "--version",
         action="version",
         version=f"%(prog)s {__version__}",
     )
     return parser
+
+
+def _parse_version(version: str) -> tuple[int, ...]:
+    parts: list[int] = []
+    for part in version.strip().lstrip("v").split("."):
+        digits = "".join(ch for ch in part if ch.isdigit())
+        if not digits:
+            break
+        parts.append(int(digits))
+    return tuple(parts)
+
+
+def _update_cache_path() -> Path:
+    cache_root = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache"))
+    return cache_root / "tldextract-rs" / "update_check.json"
+
+
+def _maybe_notify_update(no_update_check: bool) -> None:
+    if (
+        no_update_check
+        or os.environ.get("TLDEXTRACT_RS_NO_UPDATE_CHECK") == "1"
+        or os.environ.get("CI")
+        or not sys.stderr.isatty()
+    ):
+        return
+
+    cache_path = _update_cache_path()
+    now = time.time()
+    latest: str | None = None
+
+    try:
+        if cache_path.is_file():
+            cached = json.loads(cache_path.read_text(encoding="utf-8"))
+            if (
+                isinstance(cached, dict)
+                and now - float(cached.get("checked_at", 0)) < _UPDATE_CHECK_TTL_SECS
+            ):
+                val = cached.get("latest")
+                if isinstance(val, str):
+                    latest = val
+    except (OSError, ValueError, TypeError):
+        pass
+
+    if latest is None:
+        try:
+            with urllib.request.urlopen(_PYPI_JSON_URL, timeout=0.5) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            val = data.get("info", {}).get("version")
+            if isinstance(val, str):
+                latest = val
+                cache_path.parent.mkdir(parents=True, exist_ok=True)
+                cache_path.write_text(
+                    json.dumps({"checked_at": now, "latest": latest}),
+                    encoding="utf-8",
+                )
+        except (OSError, ValueError, TypeError):
+            return
+
+    if latest and _parse_version(latest) > _parse_version(__version__):
+        print(
+            f"\n[notice] A new release of tldextract-rs is available: {__version__} -> {latest}\n"
+            "[notice] To update, run: pip install --upgrade tldextract-rs",
+            file=sys.stderr,
+        )
 
 
 def _iter_inputs(args: argparse.Namespace) -> list[str]:
@@ -84,6 +159,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.domain_only and not args.json:
         for domain in extractor.extract_domains_many(inputs):
             print(domain)
+        _maybe_notify_update(args.no_update_check)
         return 0
 
     results = extractor.extract_many(inputs)
@@ -101,6 +177,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         for res in results:
             print(f"{res.subdomain} {res.domain} {res.suffix}")
 
+    _maybe_notify_update(args.no_update_check)
     return 0
 
 
