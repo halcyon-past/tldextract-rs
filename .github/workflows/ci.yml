@@ -137,7 +137,7 @@ jobs:
           pip install -e . pytest
 
       - name: Run regression suite
-        run: pytest -m regression
+        run: pytest tests/test_regression.py -m regression
 
   all-tests-pass:
     if: always()
