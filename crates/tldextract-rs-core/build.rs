@@ -1,4 +1,4 @@
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
 use std::env;
 use std::error::Error;
 use std::fs::{self, File};
@@ -121,6 +121,9 @@ fn main() -> Result<(), Box<dyn Error>> {
     let out_path = Path::new(&out_dir).join("psl_trie.rs");
     let mut out = BufWriter::new(File::create(&out_path)?);
 
+    let mut labels_blob = String::new();
+    let mut label_intern: HashMap<String, u32> = HashMap::new();
+
     writeln!(out, "pub static NODES: &[StaticNode] = &[")?;
     for n in &nodes {
         writeln!(
@@ -133,13 +136,28 @@ fn main() -> Result<(), Box<dyn Error>> {
 
     writeln!(out, "pub static EDGES: &[StaticEdge] = &[")?;
     for e in &edges {
+        let packed = if let Some(&p) = label_intern.get(&e.label) {
+            p
+        } else {
+            let off = labels_blob.len();
+            let len = e.label.len();
+            if off >= (1 << 24) || len > 255 {
+                return Err(format!("PSL label exceeds packed bounds: {:?}", e.label).into());
+            }
+            labels_blob.push_str(&e.label);
+            let p = ((off as u32) << 8) | (len as u32);
+            label_intern.insert(e.label.clone(), p);
+            p
+        };
         writeln!(
             out,
-            "    StaticEdge {{ label: {:?}, child_idx: {} }},",
-            e.label, e.child_idx
+            "    StaticEdge {{ label_packed: {}, child_idx: {} }},",
+            packed, e.child_idx
         )?;
     }
     writeln!(out, "];")?;
+
+    writeln!(out, "pub static LABELS: &str = {:?};", labels_blob)?;
 
     out.flush()?;
     Ok(())

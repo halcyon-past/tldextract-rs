@@ -18,8 +18,17 @@ struct StaticNode {
 
 #[derive(Debug, Clone, Copy)]
 struct StaticEdge {
-    label: &'static str,
+    label_packed: u32,
     child_idx: u32,
+}
+
+impl StaticEdge {
+    #[inline]
+    fn label(self) -> &'static str {
+        let off = (self.label_packed >> 8) as usize;
+        let len = (self.label_packed & 0xff) as usize;
+        LABELS.get(off..off + len).unwrap_or("")
+    }
 }
 
 mod generated {
@@ -27,7 +36,7 @@ mod generated {
     include!(concat!(env!("OUT_DIR"), "/psl_trie.rs"));
 }
 
-use generated::{EDGES, NODES};
+use generated::{EDGES, LABELS, NODES};
 
 #[inline]
 fn node_edges(node: &StaticNode) -> &[StaticEdge] {
@@ -40,7 +49,7 @@ fn node_edges(node: &StaticNode) -> &[StaticEdge] {
 fn find_edge(node: &StaticNode, label: &str) -> Option<usize> {
     let edges = node_edges(node);
     edges
-        .binary_search_by(|edge| edge.label.cmp(label))
+        .binary_search_by(|edge| edge.label().cmp(label))
         .ok()
         .map(|pos| edges[pos].child_idx as usize)
 }
@@ -59,7 +68,7 @@ fn cmp_bang_label(edge_label: &str, label: &str) -> Ordering {
 fn find_exception_edge(node: &StaticNode, label: &str) -> Option<usize> {
     let edges = node_edges(node);
     edges
-        .binary_search_by(|edge| cmp_bang_label(edge.label, label))
+        .binary_search_by(|edge| cmp_bang_label(edge.label(), label))
         .ok()
         .map(|pos| edges[pos].child_idx as usize)
 }
@@ -150,7 +159,7 @@ pub fn collect_static_tlds(include_private: bool) -> Vec<String> {
             out.push(s);
         }
         for edge in node_edges(node) {
-            stack.push(edge.label);
+            stack.push(edge.label());
             dfs(edge.child_idx as usize, include_private, stack, out);
             stack.pop();
         }
