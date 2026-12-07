@@ -205,6 +205,28 @@ def test_cli_positional_json_domain_only_file_and_stdin(
         assert capsys.readouterr().out == ""
 
 
+def test_iterables_and_pickle_parity() -> None:
+    import pickle
+
+    ext_set = TLDExtract(extra_suffixes={"corp"})
+    assert ext_set("https://a.b.corp").suffix == "corp"
+
+    ext_gen = TLDExtract(extra_suffixes=(s for s in ["internal"]))
+    assert ext_gen("https://api.svc.internal").registered_domain == "svc.internal"
+
+    batch_gen = extract_many(u for u in ["https://example.com", "https://bbc.co.uk"])
+    assert [r.registered_domain for r in batch_gen] == ["example.com", "bbc.co.uk"]
+    assert extract_domains_many(u for u in ["https://example.com", "https://bbc.co.uk"]) == [
+        "example.com",
+        "bbc.co.uk",
+    ]
+
+    orig = extract("https://forums.news.bbc.co.uk")
+    restored = pickle.loads(pickle.dumps(orig))
+    assert restored == orig
+    assert repr(restored) == repr(orig)
+
+
 def test_extract_urllib_parse_and_split_result() -> None:
     ext = TLDExtract()
     parsed = urllib.parse.urlparse("https://user:pass@forums.news.bbc.co.uk:8443/article?x=1")

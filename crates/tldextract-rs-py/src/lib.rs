@@ -17,7 +17,14 @@ fn default_extractor() -> &'static CoreTldExtractor {
 }
 
 /// A URL's extracted subdomain, domain, public suffix, and registry suffix metadata.
-#[pyclass(frozen, eq, ord, hash, name = "ExtractResult")]
+#[pyclass(
+    frozen,
+    eq,
+    ord,
+    hash,
+    name = "ExtractResult",
+    module = "tldextract_rs"
+)]
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct PyExtractResult {
     #[pyo3(get)]
@@ -149,10 +156,36 @@ impl PyExtractResult {
         let tuple = PyTuple::new(py, [&self.subdomain, &self.domain, &self.suffix])?;
         tuple.into_any().call_method0("__iter__")
     }
+
+    fn __reduce__<'py>(&self, py: Python<'py>) -> PyResult<(Py<PyAny>, Bound<'py, PyTuple>)> {
+        let cls = py.get_type::<Self>().into_any().unbind();
+        let args = PyTuple::new(
+            py,
+            [
+                self.subdomain.clone().into_pyobject(py)?.into_any(),
+                self.domain.clone().into_pyobject(py)?.into_any(),
+                self.suffix.clone().into_pyobject(py)?.into_any(),
+                pyo3::types::PyBool::new(py, self.is_private)
+                    .to_owned()
+                    .into_any(),
+                self.registry_suffix.clone().into_pyobject(py)?.into_any(),
+            ],
+        )?;
+        Ok((cls, args))
+    }
+}
+
+fn collect_strings(obj: &Bound<'_, PyAny>) -> PyResult<Vec<String>> {
+    let iter = obj.try_iter()?;
+    let mut out = Vec::new();
+    for item in iter {
+        out.push(item?.extract::<String>()?);
+    }
+    Ok(out)
 }
 
 /// Configurable, reusable URL/domain extractor backed by a compile-time static PSL trie.
-#[pyclass(frozen, name = "TLDExtract", subclass)]
+#[pyclass(frozen, name = "TLDExtract", module = "tldextract_rs", subclass)]
 #[derive(Debug, Clone)]
 pub struct PyTldExtractor {
     inner: CoreTldExtractor,
@@ -191,7 +224,7 @@ impl PyTldExtractor {
         };
         let has_suffix_urls = match suffix_list_urls {
             Some(ref obj) if !obj.is_none() => {
-                let urls = obj.extract::<Vec<String>>()?;
+                let urls = collect_strings(obj)?;
                 urls.iter().any(|u| !u.trim().is_empty())
             }
             _ => false,
@@ -205,7 +238,7 @@ impl PyTldExtractor {
         }
 
         let extra_vec: Vec<String> = match extra_suffixes {
-            Some(obj) if !obj.is_none() => obj.extract::<Vec<String>>()?,
+            Some(ref obj) if !obj.is_none() => collect_strings(obj)?,
             _ => Vec::new(),
         };
 
@@ -258,7 +291,7 @@ impl PyTldExtractor {
         urls: Bound<'_, PyAny>,
         include_psl_private_domains: Option<bool>,
     ) -> PyResult<Vec<PyExtractResult>> {
-        let owned: Vec<String> = urls.extract()?;
+        let owned = collect_strings(&urls)?;
         let results = py.allow_threads(|| {
             let refs: Vec<&str> = owned.iter().map(String::as_str).collect();
             self.inner.extract_many(&refs, include_psl_private_domains)
@@ -273,7 +306,7 @@ impl PyTldExtractor {
         urls: Bound<'_, PyAny>,
         include_psl_private_domains: Option<bool>,
     ) -> PyResult<Vec<String>> {
-        let owned: Vec<String> = urls.extract()?;
+        let owned = collect_strings(&urls)?;
         let results = py.allow_threads(|| {
             let refs: Vec<&str> = owned.iter().map(String::as_str).collect();
             self.inner
@@ -310,7 +343,7 @@ fn extract_many(
     urls: Bound<'_, PyAny>,
     include_psl_private_domains: Option<bool>,
 ) -> PyResult<Vec<PyExtractResult>> {
-    let owned: Vec<String> = urls.extract()?;
+    let owned = collect_strings(&urls)?;
     let extractor = default_extractor();
     let results = py.allow_threads(|| {
         let refs: Vec<&str> = owned.iter().map(String::as_str).collect();
@@ -327,7 +360,7 @@ fn extract_domains_many(
     urls: Bound<'_, PyAny>,
     include_psl_private_domains: Option<bool>,
 ) -> PyResult<Vec<String>> {
-    let owned: Vec<String> = urls.extract()?;
+    let owned = collect_strings(&urls)?;
     let extractor = default_extractor();
     let results = py.allow_threads(|| {
         let refs: Vec<&str> = owned.iter().map(String::as_str).collect();
