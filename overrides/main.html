@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block extrahead %}
+  {{ super() }}
+
+  {# AI & Context Alternates #}
+  <link rel="alternate" type="text/plain" href="{{ config.site_url }}llms.txt" title="LLM Context Summary">
+  <link rel="alternate" type="text/plain" href="{{ config.site_url }}llms-full.txt" title="LLM Full Context">
+
+  {# OpenGraph / Facebook #}
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="tldextract-rs">
+  <meta property="og:url" content="{{ (page and page.canonical_url) or config.site_url }}">
+  <meta property="og:title" content="{% if page and page.title and not page.is_homepage %}{{ page.title }} — {% endif %}tldextract-rs · Rust-Powered tldextract for Python">
+  <meta property="og:description" content="{{ (page and page.meta and page.meta.description) or config.site_description }}">
+  <meta property="og:image" content="{{ config.site_url }}assets/banner.jpg">
+  <meta property="og:image:alt" content="tldextract-rs — Rust-Powered Public Suffix & URL Domain Extraction for Python by Aritro Saha">
+
+  {# Twitter Cards #}
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:url" content="{{ (page and page.canonical_url) or config.site_url }}">
+  <meta name="twitter:title" content="{% if page and page.title and not page.is_homepage %}{{ page.title }} — {% endif %}tldextract-rs · Rust-Powered tldextract for Python">
+  <meta name="twitter:description" content="{{ (page and page.meta and page.meta.description) or config.site_description }}">
+  <meta name="twitter:image" content="{{ config.site_url }}assets/banner.jpg">
+  <meta name="twitter:creator" content="@halcyon_past">
+
+  {# Bidirectional Identity Verification (rel="me") #}
+  <link rel="me" href="https://www.aritro.cloud/">
+  <link rel="me" href="https://github.com/halcyon-past">
+  <link rel="me" href="https://github.com/halcyon-past/tldextract-rs">
+  <link rel="me" href="https://pypi.org/project/tldextract-rs/">
+  <link rel="me" href="https://linkedin.com/in/aritro-saha">
+  <link rel="me" href="https://www.wikidata.org/wiki/Q141715213">
+  <link rel="me" href="https://orcid.org/0009-0007-0861-3978">
+  <link rel="me" href="https://scholar.google.com/citations?user=oMN6u4UAAAAJ">
+
+  {# Structured Data (Schema.org) #}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareSourceCode",
+        "@id": "https://tldextract-rs.aritro.cloud/#software",
+        "name": "tldextract-rs",
+        "version": "0.1.0",
+        "softwareVersion": "0.1.0",
+        "alternateName": ["tldextract_rs", "tldextract rust", "rust tldextract python"],
+        "description": "Blazing-fast, zero-dependency Rust drop-in replacement for Python's tldextract. Extract subdomains, domains, and public suffixes 100x faster with a compile-time Public Suffix List trie and GIL-released multi-core batching.",
+        "programmingLanguage": [
+          {
+            "@type": "ComputerLanguage",
+            "name": "Rust"
+          },
+          {
+            "@type": "ComputerLanguage",
+            "name": "Python"
+          }
+        ],
+        "runtimePlatform": "Python 3.10+",
+        "applicationCategory": "DeveloperApplication",
+        "codeRepository": "https://github.com/halcyon-past/tldextract-rs",
+        "url": "https://tldextract-rs.aritro.cloud/",
+        "downloadUrl": "https://pypi.org/project/tldextract-rs/",
+        "license": "https://opensource.org/licenses/MIT",
+        "keywords": "tldextract, tld, public-suffix-list, psl, url-parsing, domain, subdomain, rust, pyo3, web-scraping, crawler, cybersecurity, threat-intel, rag, etl",
+        "author": {
+          "@type": "Person",
+          "@id": "https://www.aritro.cloud/#person",
+          "name": "Aritro Saha",
+          "jobTitle": "Software Engineer 1",
+          "worksFor": {
+            "@type": "Organization",
+            "name": "Bristol Myers Squibb"
+          },
+          "url": "https://www.aritro.cloud/",
+          "sameAs": [
+            "https://www.wikidata.org/wiki/Q141715213",
+            "https://orcid.org/0009-0007-0861-3978",
+            "https://scholar.google.com/citations?user=oMN6u4UAAAAJ",
+            "https://github.com/halcyon-past",
+            "https://linkedin.com/in/aritro-saha"
+          ]
+        },
+        "maintainer": {
+          "@type": "Person",
+          "@id": "https://www.aritro.cloud/#person",
+          "name": "Aritro Saha",
+          "url": "https://www.aritro.cloud/"
+        }
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://tldextract-rs.aritro.cloud/#website",
+        "url": "https://tldextract-rs.aritro.cloud/",
+        "name": "tldextract-rs Documentation",
+        "description": "Blazing-fast, zero-dependency Rust drop-in replacement for Python's tldextract.",
+        "inLanguage": "en-US",
+        "publisher": {
+          "@type": "Person",
+          "@id": "https://www.aritro.cloud/#person",
+          "name": "Aritro Saha",
+          "url": "https://www.aritro.cloud/"
+        }
+      }
+    ]
+  }
+  </script>
+{% endblock %}
