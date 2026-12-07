@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/assets/banner.jpg" alt="tldextract-rs — Rust-Powered Public Suffix & URL Domain Extraction for Python" width="100%" />
+</p>
+
 # tldextract-rs
 
 [![CI](https://github.com/halcyon-past/tldextract-rs/actions/workflows/ci.yml/badge.svg)](https://github.com/halcyon-past/tldextract-rs/actions/workflows/ci.yml)
