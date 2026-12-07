@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/banner.jpg" alt="tldextract-rs — Rust-Powered Public Suffix & URL Domain Extraction for Python" width="100%" />
+  <img src="https://raw.githubusercontent.com/halcyon-past/tldextract-rs/main/docs/assets/banner.jpg" alt="tldextract-rs — Rust-Powered Public Suffix & URL Domain Extraction for Python" width="100%" />
 </p>
 
 # tldextract-rs
