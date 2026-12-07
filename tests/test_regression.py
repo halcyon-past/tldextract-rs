@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -11,8 +13,24 @@ import pytest
 
 import tldextract_rs
 
-VENV_BIN = Path(sys.executable).parent
-CLI_BIN = VENV_BIN / "tldextract-rs"
+
+def _find_cli_bin() -> Path:
+    found = shutil.which("tldextract-rs")
+    if found:
+        return Path(found)
+    exe_dir = Path(sys.executable).parent
+    if os.name == "nt":
+        for candidate in (
+            exe_dir / "tldextract-rs.exe",
+            exe_dir / "Scripts" / "tldextract-rs.exe",
+        ):
+            if candidate.is_file():
+                return candidate
+        return exe_dir / "Scripts" / "tldextract-rs.exe"
+    return exe_dir / "tldextract-rs"
+
+
+CLI_BIN = _find_cli_bin()
 
 
 @pytest.mark.regression
@@ -84,3 +102,32 @@ def test_installed_cli_script_subprocess(tmp_path: Path) -> None:
         text=True,
     )
     assert proc.stdout.splitlines() == ["waiterrant.blogspot.com", "bbc.co.uk"]
+
+
+@pytest.mark.regression
+def test_negative_cli_and_batch_edge_cases(tmp_path: Path) -> None:
+    missing_file = tmp_path / "missing.txt"
+    missing_proc = subprocess.run(
+        [sys.executable, "-m", "tldextract_rs", "-f", str(missing_file)],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    assert missing_proc.returncode != 0
+
+    bad_flag_proc = subprocess.run(
+        [str(CLI_BIN), "--nonexistent-option"],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    assert bad_flag_proc.returncode != 0
+
+    assert tldextract_rs.extract_many([]) == []
+    assert tldextract_rs.extract_domains_many(
+        ["", "http://localhost:3000", "http://256.0.0.1"]
+    ) == [
+        "",
+        "",
+        "",
+    ]

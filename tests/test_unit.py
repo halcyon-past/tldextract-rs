@@ -223,3 +223,80 @@ def test_extract_urllib_parse_and_split_result() -> None:
 
     ip6_split = urllib.parse.urlsplit("http://[2001:db8::1]:8080/path")
     assert ext.extract_urllib(ip6_split).ipv6 == "2001:db8::1"
+
+
+def test_negative_validation_and_type_errors() -> None:
+    # All PSL sources disabled (including whitespace-only URLs and empty cache_dir)
+    with pytest.raises(ValueError, match="Public Suffix List"):
+        TLDExtract(suffix_list_urls=("   ", ""), cache_dir="", fallback_to_snapshot=False)
+
+    # Non-string inputs must raise TypeError
+    with pytest.raises(TypeError):
+        extract(None)  # type: ignore[arg-type]
+    with pytest.raises(TypeError):
+        extract(123)  # type: ignore[arg-type]
+    with pytest.raises(TypeError):
+        extract_many(["https://example.com", 42])  # type: ignore[list-item]
+    with pytest.raises(TypeError):
+        extract_domains_many([None])  # type: ignore[list-item]
+
+    # extract_urllib with object lacking .netloc
+    ext = TLDExtract()
+    with pytest.raises(AttributeError):
+        ext.extract_urllib("https://example.com")  # type: ignore[arg-type]
+
+    # ExtractResult comparisons against unrelated types
+    res = extract("https://example.com")
+    assert (res == "example.com") is False
+    with pytest.raises(TypeError):
+        _ = res < "example.com"  # type: ignore[operator]
+
+
+def test_negative_malformed_urls_invalid_ips_and_unknown_suffixes() -> None:
+    # Empty, whitespace, and dot-only inputs
+    for empty_input in ("", "   ", ".", "...", "http://", "https:///path"):
+        res = extract(empty_input)
+        assert res.suffix == ""
+        assert res.registered_domain == ""
+        assert res.fqdn == ""
+        assert res.ipv4 == ""
+        assert res.ipv6 == ""
+
+    # Invalid IPv4 addresses (out of range, leading zeros, 5 octets)
+    for bad_ip4 in ("http://256.1.1.1", "http://01.02.03.04", "http://127.0.0.1.1"):
+        res = extract(bad_ip4)
+        assert res.ipv4 == ""
+        assert res.registered_domain == ""
+        assert res.fqdn == ""
+
+    # Invalid or unclosed IPv6 literals
+    for bad_ip6 in ("http://[::gggg]", "http://[not:an:ipv6]", "http://[2001:db8::1"):
+        res = extract(bad_ip6)
+        assert res.ipv6 == ""
+        assert res.registered_domain == ""
+        assert res.fqdn == ""
+
+    # Unknown TLD / localhost / malformed punycode
+    local = extract("http://localhost:8080/health")
+    assert local.domain == "localhost"
+    assert local.suffix == ""
+    assert local.registered_domain == ""
+    assert local.fqdn == ""
+
+    bad_puny = extract("https://xn--invalid_underscore!!.com")
+    assert bad_puny.suffix == "com"
+    assert bad_puny.domain == "xn--invalid_underscore!!"
+
+    # Empty batch inputs
+    assert extract_many([]) == []
+    assert extract_domains_many([]) == []
+
+
+def test_cli_negative_cases(tmp_path: Path) -> None:
+    missing = tmp_path / "does_not_exist.txt"
+    with pytest.raises(FileNotFoundError):
+        cli_main(["-f", str(missing)])
+
+    with pytest.raises(SystemExit) as exc_info:
+        cli_main(["--unknown-flag"])
+    assert exc_info.value.code != 0

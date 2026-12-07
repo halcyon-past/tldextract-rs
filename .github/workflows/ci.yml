@@ -23,6 +23,7 @@ jobs:
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # stable
         with:
+          toolchain: stable
           components: rustfmt, clippy
 
       - name: Rust cache
@@ -36,10 +37,7 @@ jobs:
       - name: Install Python lint tools
         run: |
           python -m pip install --upgrade pip
-          pip install ruff mypy maturin
-
-      - name: Build extension for mypy
-        run: maturin develop
+          pip install ruff mypy
 
       - name: cargo fmt --check
         run: cargo fmt --all -- --check
@@ -64,6 +62,8 @@ jobs:
 
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # stable
+        with:
+          toolchain: stable
 
       - name: Rust cache
         uses: Swatinem/rust-cache@9d47c6ad4b02e050fd481d890b2ea34778fd09d6 # v2.7.8
@@ -84,6 +84,8 @@ jobs:
 
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # stable
+        with:
+          toolchain: stable
 
       - name: Rust cache
         uses: Swatinem/rust-cache@9d47c6ad4b02e050fd481d890b2ea34778fd09d6 # v2.7.8
@@ -93,11 +95,14 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
-      - name: Install dev dependencies & build wheel
+      - name: Install test dependencies & build package
+        shell: bash
         run: |
           python -m pip install --upgrade pip
-          pip install -e ".[dev]"
-          maturin develop
+          pip install -e . pytest pytest-cov tldextract
+          if [[ "${{ matrix.python-version }}" != "3.13t" ]]; then
+            pip install hypothesis
+          fi
 
       - name: Run pytest with coverage
         run: pytest --cov
@@ -115,6 +120,8 @@ jobs:
 
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # stable
+        with:
+          toolchain: stable
 
       - name: Rust cache
         uses: Swatinem/rust-cache@9d47c6ad4b02e050fd481d890b2ea34778fd09d6 # v2.7.8
@@ -127,11 +134,10 @@ jobs:
       - name: Install package & test dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -e ".[dev]"
-          maturin develop
+          pip install -e . pytest
 
       - name: Run regression suite
-        run: pytest -m regression
+        run: pytest tests/test_regression.py -m regression
 
   all-tests-pass:
     if: always()
