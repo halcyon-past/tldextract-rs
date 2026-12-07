@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -11,8 +13,24 @@ import pytest
 
 import tldextract_rs
 
-VENV_BIN = Path(sys.executable).parent
-CLI_BIN = VENV_BIN / "tldextract-rs"
+
+def _find_cli_bin() -> Path:
+    found = shutil.which("tldextract-rs")
+    if found:
+        return Path(found)
+    exe_dir = Path(sys.executable).parent
+    if os.name == "nt":
+        for candidate in (
+            exe_dir / "tldextract-rs.exe",
+            exe_dir / "Scripts" / "tldextract-rs.exe",
+        ):
+            if candidate.is_file():
+                return candidate
+        return exe_dir / "Scripts" / "tldextract-rs.exe"
+    return exe_dir / "tldextract-rs"
+
+
+CLI_BIN = _find_cli_bin()
 
 
 @pytest.mark.regression

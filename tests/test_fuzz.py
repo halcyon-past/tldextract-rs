@@ -2,11 +2,15 @@
 
 from __future__ import annotations
 
+import pytest
 import tldextract
-from hypothesis import given, settings
-from hypothesis import strategies as st
 
-import tldextract_rs
+hypothesis = pytest.importorskip("hypothesis")
+given = hypothesis.given
+settings = hypothesis.settings
+st = hypothesis.strategies
+
+import tldextract_rs  # noqa: E402
 
 _UPSTREAM_PUBLIC = tldextract.TLDExtract(
     suffix_list_urls=(),
