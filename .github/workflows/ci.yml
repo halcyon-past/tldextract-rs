@@ -37,10 +37,7 @@ jobs:
       - name: Install Python lint tools
         run: |
           python -m pip install --upgrade pip
-          pip install ruff mypy maturin
-
-      - name: Build extension for mypy
-        run: maturin develop
+          pip install ruff mypy
 
       - name: cargo fmt --check
         run: cargo fmt --all -- --check
@@ -98,11 +95,10 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
-      - name: Install dev dependencies & build wheel
+      - name: Install dev dependencies & build package
         run: |
           python -m pip install --upgrade pip
           pip install -e ".[dev]"
-          maturin develop
 
       - name: Run pytest with coverage
         run: pytest --cov
@@ -135,7 +131,6 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -e ".[dev]"
-          maturin develop
 
       - name: Run regression suite
         run: pytest -m regression
