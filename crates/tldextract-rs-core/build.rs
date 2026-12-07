@@ -126,10 +126,12 @@ fn main() -> Result<(), Box<dyn Error>> {
 
     writeln!(out, "pub static NODES: &[StaticNode] = &[")?;
     for n in &nodes {
+        let edge_start = u32::try_from(n.edge_start)?;
+        let edge_len = u16::try_from(n.edge_len)?;
         writeln!(
             out,
             "    StaticNode {{ edge_start: {}, edge_len: {}, flags: {} }},",
-            n.edge_start, n.edge_len, n.flags
+            edge_start, edge_len, n.flags
         )?;
     }
     writeln!(out, "];")?;

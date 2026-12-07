@@ -215,6 +215,12 @@ def test_iterables_and_pickle_parity() -> None:
     ext_gen = TLDExtract(extra_suffixes=(s for s in ["internal"]))
     assert ext_gen("https://api.svc.internal").registered_domain == "svc.internal"
 
+    ext_wc = TLDExtract(extra_suffixes=["*.example.com", "a.b.example.com"])
+    res_wc = ext_wc("https://x.a.b.example.com")
+    assert (res_wc.subdomain, res_wc.domain, res_wc.suffix) == ("", "x", "a.b.example.com")
+    res_wc_fb = ext_wc("https://x.c.b.example.com")
+    assert (res_wc_fb.subdomain, res_wc_fb.domain, res_wc_fb.suffix) == ("x", "c", "b.example.com")
+
     batch_gen = extract_many(u for u in ["https://example.com", "https://bbc.co.uk"])
     assert [r.registered_domain for r in batch_gen] == ["example.com", "bbc.co.uk"]
     assert extract_domains_many(u for u in ["https://example.com", "https://bbc.co.uk"]) == [

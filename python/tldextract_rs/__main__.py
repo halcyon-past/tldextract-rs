@@ -110,7 +110,8 @@ def _maybe_notify_update(no_update_check: bool) -> None:
         try:
             with urllib.request.urlopen(_PYPI_JSON_URL, timeout=0.5) as resp:
                 data = json.loads(resp.read(_MAX_PYPI_RESPONSE_BYTES).decode("utf-8"))
-            val = data.get("info", {}).get("version")
+            info = data.get("info") if isinstance(data, dict) else None
+            val = info.get("version") if isinstance(info, dict) else None
             if isinstance(val, str):
                 latest = val
                 cache_path.parent.mkdir(parents=True, exist_ok=True)
@@ -118,7 +119,7 @@ def _maybe_notify_update(no_update_check: bool) -> None:
                     json.dumps({"checked_at": now, "latest": latest}),
                     encoding="utf-8",
                 )
-        except (OSError, ValueError, TypeError, http.client.HTTPException):
+        except (OSError, ValueError, TypeError, AttributeError, http.client.HTTPException):
             return
 
     latest_tuple = _parse_version(latest) if latest else ()

@@ -103,21 +103,8 @@ pub fn match_static_trie(labels: &[&str], include_private: bool) -> (usize, bool
                 }
             }
 
-            // If an exact public child exists while only a private wildcard is active,
-            // prefer the exact public match for `is_private` accuracy.
-            if !has_public_wc {
-                if let Some(child_idx) = find_edge(node, &label) {
-                    if (NODES[child_idx].flags & FLAG_PUBLIC_END) != 0 {
-                        best_len = i + 1;
-                        best_is_private = false;
-                        break;
-                    }
-                }
-            }
-
             best_len = i + 1;
             best_is_private = !has_public_wc;
-            break;
         }
 
         if let Some(child_idx) = find_edge(node, &label) {
@@ -199,8 +186,12 @@ impl ExtraTrie {
                 if label.is_empty() {
                     return Err(TldExtractError::InvalidSuffix(raw.clone()));
                 }
-                let decoded = decode_label(label);
-                node = node.children.entry(decoded.into_owned()).or_default();
+                let decoded = if let Some(rest) = label.strip_prefix('!') {
+                    format!("!{}", decode_label(rest))
+                } else {
+                    decode_label(label).into_owned()
+                };
+                node = node.children.entry(decoded).or_default();
             }
             node.is_end = true;
         }
@@ -224,7 +215,6 @@ impl ExtraTrie {
                         break;
                     }
                     best_len = i + 1;
-                    break;
                 }
             }
 
