@@ -6,11 +6,15 @@
 
 ## Docs
 
-- [Home](https://halcyon-past.github.io/tldextract-rs/)
-- [Installation](https://halcyon-past.github.io/tldextract-rs/installation/)
-- [Usage Guide](https://halcyon-past.github.io/tldextract-rs/usage/)
-- [API Reference](https://halcyon-past.github.io/tldextract-rs/api/)
-- [CLI Reference](https://halcyon-past.github.io/tldextract-rs/cli/)
-- [Benchmarks](https://halcyon-past.github.io/tldextract-rs/benchmarks/)
-- [FAQ](https://halcyon-past.github.io/tldextract-rs/faq/)
-- [Architecture Decision Records](https://halcyon-past.github.io/tldextract-rs/adr/)
+- [Home](https://tldextract-rs.aritro.cloud/)
+- [Installation](https://tldextract-rs.aritro.cloud/installation/)
+- [Usage Guide](https://tldextract-rs.aritro.cloud/usage/)
+- [API Reference](https://tldextract-rs.aritro.cloud/api/)
+- [CLI Reference](https://tldextract-rs.aritro.cloud/cli/)
+- [Benchmarks](https://tldextract-rs.aritro.cloud/benchmarks/)
+- [FAQ](https://tldextract-rs.aritro.cloud/faq/)
+- [Architecture Decision Records](https://tldextract-rs.aritro.cloud/adr/)
+
+## Author
+
+- [Aritro Saha](https://aritro.cloud) (`aritrosaha2025@gmail.com`)

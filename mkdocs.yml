@@ -1,6 +1,7 @@
 site_name: tldextract-rs
-site_description: Blazing-fast, zero-dependency Rust drop-in replacement for Python's tldextract.
-site_url: https://halcyon-past.github.io/tldextract-rs/
+site_description: Blazing-fast, zero-dependency Rust drop-in replacement for Python's tldextract. By Aritro Saha.
+site_author: Aritro Saha
+site_url: https://tldextract-rs.aritro.cloud/
 repo_url: https://github.com/halcyon-past/tldextract-rs
 repo_name: halcyon-past/tldextract-rs
 edit_uri: edit/main/docs/
@@ -30,10 +31,15 @@ theme:
 
 extra:
   social:
+    - icon: fontawesome/solid/globe
+      link: https://aritro.cloud
+      name: Aritro Saha Portfolio
     - icon: fontawesome/brands/github
       link: https://github.com/halcyon-past/tldextract-rs
     - icon: fontawesome/brands/python
       link: https://pypi.org/project/tldextract-rs/
+
+copyright: 'Copyright &copy; 2026 <a href="https://aritro.cloud">Aritro Saha</a>'
 
 markdown_extensions:
   - admonition

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://halcyon-past.github.io/tldextract-rs/sitemap.xml
+Sitemap: https://tldextract-rs.aritro.cloud/sitemap.xml

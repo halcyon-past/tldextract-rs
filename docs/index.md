@@ -37,3 +37,7 @@ assert result.fqdn == "forums.news.bbc.co.uk"
 - [Explore the Usage Guide](usage.md)
 - [Browse the API Reference](api.md)
 - [Review Architecture Decision Records](adr/README.md)
+
+---
+
+**Created by [Aritro Saha](https://aritro.cloud)** · [GitHub](https://github.com/halcyon-past/tldextract-rs) · [PyPI](https://pypi.org/project/tldextract-rs/)

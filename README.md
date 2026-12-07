@@ -126,3 +126,11 @@ See [Benchmarks](docs/benchmarks.md) and [`benchmarks/bench_tldextract.py`](benc
 - Read [CONTRIBUTING.md](CONTRIBUTING.md) for local setup (`.venv`, `maturin develop`, `make check`, `pre-commit`).
 - See [SECURITY.md](SECURITY.md) for vulnerability reporting.
 - Licensed under the [MIT License](LICENSE).
+
+---
+
+## Credits
+
+**Created by [Aritro Saha](https://aritro.cloud)** · [Documentation](https://tldextract-rs.aritro.cloud/) · [GitHub](https://github.com/halcyon-past/tldextract-rs)
+
+Inspired by and API-compatible with [`john-kurkowski/tldextract`](https://github.com/john-kurkowski/tldextract) and the [Mozilla Public Suffix List](https://publicsuffix.org/).

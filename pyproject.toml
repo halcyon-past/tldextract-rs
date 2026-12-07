@@ -68,8 +68,8 @@ dev = [
 tldextract-rs = "tldextract_rs.__main__:main"
 
 [project.urls]
-Homepage = "https://github.com/halcyon-past/tldextract-rs"
-Documentation = "https://halcyon-past.github.io/tldextract-rs/"
+Homepage = "https://tldextract-rs.aritro.cloud/"
+Documentation = "https://tldextract-rs.aritro.cloud/"
 Repository = "https://github.com/halcyon-past/tldextract-rs"
 Issues = "https://github.com/halcyon-past/tldextract-rs/issues"
 Changelog = "https://github.com/halcyon-past/tldextract-rs/blob/main/CHANGELOG.md"
