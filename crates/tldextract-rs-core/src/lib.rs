@@ -9,6 +9,9 @@ pub mod error;
 mod parser;
 mod trie;
 
+use std::fs;
+use std::path::Path;
+
 use rayon::prelude::*;
 
 pub use error::TldExtractError;
@@ -16,7 +19,7 @@ use parser::{
     host_from_authority, lenient_netloc, looks_like_ipv4_labels, looks_like_ipv4_str,
     looks_like_ipv6, normalize_idn_dots,
 };
-use trie::{collect_static_tlds, match_static_trie, ExtraTrie};
+use trie::{collect_static_tlds, match_static_trie, DynamicPslTrie, ExtraTrie};
 
 /// A URL's extracted subdomain, domain, public suffix, and registry suffix metadata.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
@@ -176,6 +179,7 @@ impl TldExtractorBuilder {
 pub struct TldExtractor {
     include_private: bool,
     extra_trie: Option<ExtraTrie>,
+    custom_psl: Option<DynamicPslTrie>,
 }
 
 impl Default for TldExtractor {
@@ -192,6 +196,7 @@ impl TldExtractor {
         Self {
             include_private: false,
             extra_trie: None,
+            custom_psl: None,
         }
     }
 
@@ -214,7 +219,40 @@ impl TldExtractor {
         Ok(Self {
             include_private,
             extra_trie,
+            custom_psl: None,
         })
+    }
+
+    /// Creates a [`TldExtractor`] backed by a custom PSL `.dat` string instead of the
+    /// bundled static snapshot.
+    pub fn with_custom_psl_str(
+        include_private: bool,
+        extra_suffixes: &[String],
+        psl_content: &str,
+    ) -> Result<Self, TldExtractError> {
+        let custom_psl = DynamicPslTrie::from_psl_str(psl_content)?;
+        let extra_trie = if extra_suffixes.is_empty() {
+            None
+        } else {
+            Some(ExtraTrie::from_suffixes(extra_suffixes)?)
+        };
+        Ok(Self {
+            include_private,
+            extra_trie,
+            custom_psl: Some(custom_psl),
+        })
+    }
+
+    /// Creates a [`TldExtractor`] backed by a local PSL `.dat` file instead of the
+    /// bundled static snapshot.
+    pub fn with_custom_psl_file(
+        include_private: bool,
+        extra_suffixes: &[String],
+        path: &Path,
+    ) -> Result<Self, TldExtractError> {
+        let content = fs::read_to_string(path)
+            .map_err(|err| TldExtractError::PslLoadError(format!("{}: {err}", path.display())))?;
+        Self::with_custom_psl_str(include_private, extra_suffixes, &content)
     }
 
     /// Extracts subdomain, domain, and suffix components from `url`.
@@ -353,7 +391,10 @@ impl TldExtractor {
     #[must_use]
     pub fn tlds(&self, include_private: Option<bool>) -> Vec<String> {
         let use_private = include_private.unwrap_or(self.include_private);
-        let mut out = collect_static_tlds(use_private);
+        let mut out = match &self.custom_psl {
+            Some(custom) => custom.collect_tlds(use_private),
+            None => collect_static_tlds(use_private),
+        };
         if let Some(extra) = &self.extra_trie {
             extra.collect_tlds(&mut out);
         }
@@ -362,14 +403,17 @@ impl TldExtractor {
 
     #[inline]
     fn match_suffix(&self, labels: &[&str], include_private: bool) -> (usize, bool) {
-        let (static_len, static_priv) = match_static_trie(labels, include_private);
+        let (base_len, base_priv) = match &self.custom_psl {
+            Some(custom) => custom.match_labels(labels, include_private),
+            None => match_static_trie(labels, include_private),
+        };
         if let Some(extra) = &self.extra_trie {
             let extra_len = extra.match_labels(labels);
-            if extra_len > static_len || (extra_len == static_len && extra_len > 0 && static_priv) {
+            if extra_len > base_len || (extra_len == base_len && extra_len > 0 && base_priv) {
                 return (extra_len, false);
             }
         }
-        (static_len, static_priv)
+        (base_len, base_priv)
     }
 
     #[inline]

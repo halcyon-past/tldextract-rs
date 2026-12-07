@@ -24,7 +24,7 @@ print(res.fqdn)  # "forums.news.bbc.co.uk"
 
 ## Configuring `TLDExtract`
 
-Use `TLDExtract` when you need custom options such as private PSL domains (`s3.amazonaws.com`, `blogspot.com`, `github.io`) or custom internal suffixes:
+Use `TLDExtract` when you need custom options such as private PSL domains (`s3.amazonaws.com`, `blogspot.com`, `github.io`), a local `file://` Public Suffix List file, or custom internal suffixes:
 
 ```python
 from tldextract_rs import TLDExtract
@@ -39,6 +39,9 @@ print(res.subdomain)  # ""
 print(res.domain)  # "my-bucket"
 print(res.suffix)  # "s3.amazonaws.com"
 print(res.is_private)  # True
+
+# Load a custom local PSL .dat file offline (remote http/https URLs emit a UserWarning)
+# local_ext = TLDExtract(suffix_list_urls=["file:///etc/psl/public_suffix_list.dat"])
 ```
 
 ---

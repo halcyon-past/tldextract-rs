@@ -62,10 +62,10 @@ extractor = TLDExtract(
 ### Parameters
 
 - `cache_dir` (`str | os.PathLike[str] | None`): Accepted for upstream API compatibility.
-- `suffix_list_urls` (`Sequence[str]`): Accepted for upstream API compatibility.
-- `fallback_to_snapshot` (`bool`): Defaults to `True` (uses the compile-time static PSL snapshot offline).
+- `suffix_list_urls` (`Iterable[str]`): Supports local `file://` URLs and local file paths to load a custom PSL `.dat` file in pure Rust; remote `http(s)://` URLs emit a `UserWarning` and use the bundled static snapshot.
+- `fallback_to_snapshot` (`bool`): Defaults to `True` (falls back to the compile-time static PSL snapshot if a local `file://` path cannot be loaded).
 - `include_psl_private_domains` (`bool`): Whether to treat PSL private domains (e.g., `s3.amazonaws.com`, `github.io`) as public suffixes.
-- `extra_suffixes` (`Sequence[str]`): Additional custom suffixes to recognize.
+- `extra_suffixes` (`Iterable[str]`): Additional custom suffixes to recognize.
 
 ### Methods
 

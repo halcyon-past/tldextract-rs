@@ -111,10 +111,11 @@ def test_tldextract_configuration_and_validation() -> None:
     ext_cache = TLDExtract(cache_dir="/tmp/cache", fallback_to_snapshot=False)
     assert ext_cache("https://example.com").registered_domain == "example.com"
 
-    ext_urls = TLDExtract(
-        suffix_list_urls=["https://publicsuffix.org/list/public_suffix_list.dat"],
-        fallback_to_snapshot=False,
-    )
+    with pytest.warns(UserWarning, match="offline-by-default"):
+        ext_urls = TLDExtract(
+            suffix_list_urls=["https://publicsuffix.org/list/public_suffix_list.dat"],
+            fallback_to_snapshot=False,
+        )
     assert ext_urls.extract_str("https://example.com").domain == "example"
     ext_urls.update(fetch_now=False)
 
@@ -126,6 +127,46 @@ def test_tldextract_configuration_and_validation() -> None:
     assert res_extra.registered_domain == "service.corp.local"
     assert "corp.local" in ext_extra.tlds
     assert len(ext_extra.tlds) > 1000
+
+
+def test_local_file_suffix_list_urls_and_fallbacks(tmp_path: Path) -> None:
+    custom_psl = tmp_path / "custom_psl.dat"
+    custom_psl.write_text(
+        "// ===BEGIN ICANN DOMAINS===\n"
+        "corp\n"
+        "*.region.corp\n"
+        "!root.region.corp\n"
+        "// ===END ICANN DOMAINS===\n"
+        "// ===BEGIN PRIVATE DOMAINS===\n"
+        "app.corp\n"
+        "// ===END PRIVATE DOMAINS===\n",
+        encoding="utf-8",
+    )
+
+    ext_custom = TLDExtract(
+        suffix_list_urls=[custom_psl.as_uri()],
+        include_psl_private_domains=True,
+        fallback_to_snapshot=False,
+    )
+    # Matches custom rules
+    assert ext_custom("https://api.svc.corp").registered_domain == "svc.corp"
+    assert ext_custom("https://sub.west.region.corp").suffix == "west.region.corp"
+    assert ext_custom("https://sub.root.region.corp").suffix == "region.corp"
+    priv = ext_custom("https://tenant.app.corp")
+    assert priv.is_private is True
+    assert priv.registered_domain == "tenant.app.corp"
+    assert priv.top_domain_under_registry_suffix == "app.corp"
+    # Does NOT match .com because only custom_psl.dat was loaded
+    assert ext_custom("https://example.com").suffix == ""
+    assert "corp" in ext_custom.tlds
+
+    missing_uri = (tmp_path / "missing_psl.dat").as_uri()
+    with pytest.raises(ValueError, match="failed to load Public Suffix List"):
+        TLDExtract(suffix_list_urls=[missing_uri], fallback_to_snapshot=False)
+
+    with pytest.warns(UserWarning, match="falling back to bundled static snapshot"):
+        ext_fb = TLDExtract(suffix_list_urls=[missing_uri], fallback_to_snapshot=True)
+    assert ext_fb("https://example.com").suffix == "com"
 
 
 def test_include_psl_private_domains() -> None:

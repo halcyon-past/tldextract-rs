@@ -11,7 +11,7 @@ Yes. For standard usage, replace `import tldextract` with `import tldextract_rs 
 
 ### Does `tldextract-rs` make network requests at runtime?
 
-No. By default, `tldextract-rs` uses a compile-time static Public Suffix List trie embedded directly in the Rust binary. It works completely offline with ~1–2 MB RAM and ~1–3 ms cold start.
+No. By default, `tldextract-rs` uses a compile-time static Public Suffix List trie embedded directly in the Rust binary. It works completely offline with ~1–2 MB static trie footprint and ~0.66 ms cold start. You can also load a custom local PSL `.dat` file via `TLDExtract(suffix_list_urls=["file:///path/to/public_suffix_list.dat"])`; passing remote `http(s)://` URLs emits a `UserWarning` and uses the bundled static snapshot.
 
 ### Does `extract_many` block other Python threads?
 

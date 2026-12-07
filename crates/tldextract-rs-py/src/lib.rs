@@ -3,9 +3,11 @@
 
 //! PyO3 Python bindings for `tldextract-rs`.
 
+use std::ffi::CString;
+use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
-use pyo3::exceptions::{PyTypeError, PyValueError};
+use pyo3::exceptions::{PyTypeError, PyUserWarning, PyValueError};
 use pyo3::prelude::*;
 use pyo3::types::{PyBytes, PyString, PyTuple};
 use tldextract_rs_core::{ExtractResult as CoreExtractResult, TldExtractor as CoreTldExtractor};
@@ -202,6 +204,40 @@ pub struct PyTldExtractor {
     pub extra_suffixes: Vec<String>,
 }
 
+fn resolve_local_psl_path(url: &str) -> Option<PathBuf> {
+    if let Some(rest) = url.strip_prefix("file://") {
+        let trimmed = rest.strip_prefix("localhost").unwrap_or(rest);
+        #[cfg(windows)]
+        let path_str = {
+            let bytes = trimmed.as_bytes();
+            if bytes.len() >= 3
+                && bytes[0] == b'/'
+                && bytes[1].is_ascii_alphabetic()
+                && bytes[2] == b':'
+            {
+                &trimmed[1..]
+            } else {
+                trimmed
+            }
+        };
+        #[cfg(not(windows))]
+        let path_str = trimmed;
+        return Some(PathBuf::from(path_str));
+    }
+    if !url.contains("://") {
+        return Some(PathBuf::from(url));
+    }
+    None
+}
+
+fn emit_user_warning(py: Python<'_>, msg: &str) -> PyResult<()> {
+    let sanitized = msg.replace('\0', " ");
+    if let Ok(c_msg) = CString::new(sanitized) {
+        PyErr::warn(py, &py.get_type::<PyUserWarning>(), c_msg.as_c_str(), 1)?;
+    }
+    Ok(())
+}
+
 #[pymethods]
 impl PyTldExtractor {
     #[new]
@@ -214,6 +250,7 @@ impl PyTldExtractor {
         cache_fetch_timeout=None
     ))]
     fn new(
+        py: Python<'_>,
         cache_dir: Option<Bound<'_, PyAny>>,
         suffix_list_urls: Option<Bound<'_, PyAny>>,
         fallback_to_snapshot: bool,
@@ -227,13 +264,15 @@ impl PyTldExtractor {
             Some(ref obj) if !obj.is_none() => obj.is_truthy()?,
             _ => false,
         };
-        let has_suffix_urls = match suffix_list_urls {
-            Some(ref obj) if !obj.is_none() => {
-                let urls = collect_strings(obj)?;
-                urls.iter().any(|u| !u.trim().is_empty())
-            }
-            _ => false,
+        let suffix_urls: Vec<String> = match suffix_list_urls {
+            Some(ref obj) if !obj.is_none() => collect_strings(obj)?
+                .into_iter()
+                .map(|u| u.trim().to_string())
+                .filter(|u| !u.is_empty())
+                .collect(),
+            _ => Vec::new(),
         };
+        let has_suffix_urls = !suffix_urls.is_empty();
 
         if !(has_suffix_urls || has_cache_dir || fallback_to_snapshot) {
             return Err(PyValueError::new_err(
@@ -247,8 +286,53 @@ impl PyTldExtractor {
             _ => Vec::new(),
         };
 
-        let inner = CoreTldExtractor::with_options(include_psl_private_domains, &extra_vec)
-            .map_err(|err| PyValueError::new_err(err.to_string()))?;
+        let mut loaded_inner: Option<CoreTldExtractor> = None;
+        let mut last_local_err: Option<String> = None;
+        let mut saw_remote_url = false;
+
+        for url in &suffix_urls {
+            if let Some(path) = resolve_local_psl_path(url) {
+                match CoreTldExtractor::with_custom_psl_file(
+                    include_psl_private_domains,
+                    &extra_vec,
+                    Path::new(&path),
+                ) {
+                    Ok(ext) => {
+                        loaded_inner = Some(ext);
+                        break;
+                    }
+                    Err(err) => {
+                        last_local_err = Some(err.to_string());
+                    }
+                }
+            } else {
+                saw_remote_url = true;
+            }
+        }
+
+        let inner = if let Some(ext) = loaded_inner {
+            ext
+        } else {
+            if let Some(err_msg) = last_local_err {
+                if !fallback_to_snapshot {
+                    return Err(PyValueError::new_err(err_msg));
+                }
+                emit_user_warning(
+                    py,
+                    &format!(
+                        "Failed to load local Public Suffix List ({err_msg}); falling back to bundled static snapshot."
+                    ),
+                )?;
+            } else if saw_remote_url {
+                emit_user_warning(
+                    py,
+                    "tldextract-rs is offline-by-default and does not fetch remote suffix_list_urls over HTTP(S); \
+                     using the bundled static PSL snapshot (pass a local file:// URL or extra_suffixes to customize).",
+                )?;
+            }
+            CoreTldExtractor::with_options(include_psl_private_domains, &extra_vec)
+                .map_err(|err| PyValueError::new_err(err.to_string()))?
+        };
 
         Ok(Self {
             inner,
