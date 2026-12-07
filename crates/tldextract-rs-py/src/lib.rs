@@ -190,7 +190,10 @@ impl PyTldExtractor {
             _ => false,
         };
         let has_suffix_urls = match suffix_list_urls {
-            Some(ref obj) if !obj.is_none() => obj.is_truthy()?,
+            Some(ref obj) if !obj.is_none() => {
+                let urls = obj.extract::<Vec<String>>()?;
+                urls.iter().any(|u| !u.trim().is_empty())
+            }
             _ => false,
         };
 
