@@ -20,6 +20,7 @@ build/
 .coverage
 htmlcov/
 site/
+stress_test/.quarantine/
 
 # OS / Editors
 .DS_Store

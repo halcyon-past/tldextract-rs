@@ -41,3 +41,16 @@ Measured on **Apple M3 (8 cores, macOS, Python 3.12)** using `python benchmarks/
 | **Single-URL loop (1M)** | 2.061 s (485,164 URLs/s) | **0.330 s (3,032,873 URLs/s)** | **6.25x faster** |
 | **`extract_many` (1M)** | — | **0.173 s (5,776,392 URLs/s)** | Multi-core `rayon` |
 | **`extract_domains_many` (1M)** | — | **0.140 s (7,153,724 URLs/s)** | Zero-object `rayon` |
+
+---
+
+## Real-World Stress Comparison (Diverse 5M URLs & 8-Thread Crawler)
+
+Measured on **Apple M3 (8 cores, macOS, Python 3.12)** using [`stress_test/run_stress_test.py`](https://github.com/halcyon-past/tldextract-rs/blob/main/stress_test/run_stress_test.py) across 5,000+ distinct hosts, 22 TLDs/private suffixes, Punycode/IDNA, IPv4/IPv6, ports, and paths (with exact output equality verified):
+
+| Workload | `tldextract` (Python) | `tldextract-rs` (Rust) | Speedup |
+| :--- | :--- | :--- | :--- |
+| **1M diverse URLs (`extract_domains_many` vs loop)** | 2.100 s (476,181 URLs/s) | **0.141 s (7,083,023 URLs/s)** | **14.87x faster** |
+| **5M diverse URLs (`extract_many` vs loop)** | 10.761 s (464,634 URLs/s) | **1.488 s (3,359,315 URLs/s)** | **7.23x faster** |
+| **5M diverse URLs (`extract_domains_many` vs loop)** | 10.761 s (464,634 URLs/s) | **0.719 s (6,950,948 URLs/s)** | **14.96x faster** |
+| **8-thread crawler (200k URLs)** | 0.412 s | **0.017 s** | **23.64x faster** (GIL-free) |

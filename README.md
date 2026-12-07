@@ -108,6 +108,8 @@ Measured on **Apple M3 (8 cores, macOS, Python 3.12)** via [`benchmarks/bench_tl
 | **Single-URL loop (1M URLs)** | 2.061 s (485k URLs/s) | **0.330 s (3.03M URLs/s)** | **6.25x faster** |
 | **Batch (`extract_many`, 1M URLs)** | — | **0.173 s (5.78M URLs/s)** | Multi-core `rayon` |
 | **Domain fast path (`extract_domains_many`, 1M URLs)** | — | **0.140 s (7.15M URLs/s)** | Zero-object `rayon` |
+| **Real-world 5M URLs (`extract_domains_many` vs loop)** | 10.761 s (465k URLs/s) | **0.719 s (6.95M URLs/s)** | **14.96x faster** |
+| **8-thread crawler (200k diverse URLs)** | 0.412 s | **0.017 s** | **23.64x faster** (GIL-free) |
 
 See [Benchmarks](docs/benchmarks.md) and [`benchmarks/bench_tldextract.py`](benchmarks/bench_tldextract.py) for methodology and reproducible commands.
 
