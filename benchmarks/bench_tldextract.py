@@ -165,6 +165,37 @@ def main(argv: list[str] | None = None) -> None:
         f"\n[4] Zero-Object Fast Path extract_domains_many ({args.count:,} URLs, GIL-released + rayon)"
     )
     print(f"  tldextract_rs  : {domains_sec:8.3f} s ({args.count / domains_sec:,.0f} URLs/s)")
+
+    # 5. Optional comparison against tld & publicsuffix2 if installed
+    try:
+        import urllib.parse
+
+        import publicsuffix2
+        import tld
+
+        psl = publicsuffix2.PublicSuffixList()
+        tld.get_tld(urls_batch[0], as_object=True, fail_silently=True)
+        psl.get_sld(urllib.parse.urlsplit(urls_batch[0]).hostname or "")
+
+        t_tld = _bench_loop(
+            lambda u: tld.get_tld(u, as_object=True, fail_silently=True),
+            urls_batch,
+        )
+        t_ps2 = _bench_loop(
+            lambda u: psl.get_sld(urllib.parse.urlsplit(u).hostname or ""),
+            urls_batch,
+        )
+        print(f"\n[5] Other Python Libraries ({args.count:,} URLs)")
+        print(
+            f"  tld (loop)          : {t_tld:8.3f} s ({args.count / t_tld:,.0f} URLs/s) "
+            f"[extract_domains_many is {t_tld / domains_sec:.2f}x faster]"
+        )
+        print(
+            f"  publicsuffix2 (loop): {t_ps2:8.3f} s ({args.count / t_ps2:,.0f} URLs/s) "
+            f"[extract_domains_many is {t_ps2 / domains_sec:.2f}x faster]"
+        )
+    except ImportError:
+        pass
     print("=" * 72)
 
 

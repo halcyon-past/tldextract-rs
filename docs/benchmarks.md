@@ -54,3 +54,18 @@ Measured on **Apple M3 (8 cores, macOS, Python 3.12)** using [`stress_test/run_s
 | **5M diverse URLs (`extract_many` vs loop)** | 10.761 s (464,634 URLs/s) | **1.488 s (3,359,315 URLs/s)** | **7.23x faster** |
 | **5M diverse URLs (`extract_domains_many` vs loop)** | 10.761 s (464,634 URLs/s) | **0.719 s (6,950,948 URLs/s)** | **14.96x faster** |
 | **8-thread crawler (200k URLs)** | 0.412 s | **0.017 s** | **23.64x faster** (GIL-free) |
+
+---
+
+## Comparison vs `tld` & `publicsuffix2` (1M URLs)
+
+Measured on **Apple M3 (8 cores, macOS, Python 3.12)**:
+
+| Library | Mode | 1M URLs | Throughput | `tldextract_rs` (`extract_domains_many`) Speedup |
+| :--- | :--- | :--- | :--- | :--- |
+| **`tldextract`** (`5.4.0`) | Loop | 2.058 s | 485,974 URLs/s | **17.90x faster** |
+| **`tld`** (`0.13.2`) | Loop | 1.649 s | 606,400 URLs/s | **14.34x faster** |
+| **`publicsuffix2`** (`2.20191221`) | Loop | 1.586 s | 630,548 URLs/s | **13.79x faster** |
+| **`tldextract-rs`** | Single-URL loop | **0.376 s** | **2,662,179 URLs/s** | — |
+| **`tldextract-rs`** | `extract_many` | **0.213 s** | **4,702,439 URLs/s** | — |
+| **`tldextract-rs`** | `extract_domains_many` | **0.115 s** | **8,694,669 URLs/s** | Baseline |
