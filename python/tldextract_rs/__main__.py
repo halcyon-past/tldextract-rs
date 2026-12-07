@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import argparse
+import http.client
 import json
+import math
 import os
+import re
 import sys
 import time
 import urllib.request
@@ -14,7 +17,9 @@ from pathlib import Path
 from tldextract_rs import TLDExtract, __version__
 
 _UPDATE_CHECK_TTL_SECS = 86_400
+_MAX_PYPI_RESPONSE_BYTES = 524_288
 _PYPI_JSON_URL = "https://pypi.org/pypi/tldextract-rs/json"
+_VERSION_RE = re.compile(r"^v?(\d+(?:\.\d+)*)$")
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -64,17 +69,15 @@ def _build_parser() -> argparse.ArgumentParser:
 
 
 def _parse_version(version: str) -> tuple[int, ...]:
-    parts: list[int] = []
-    for part in version.strip().lstrip("v").split("."):
-        digits = "".join(ch for ch in part if ch.isdigit())
-        if not digits:
-            break
-        parts.append(int(digits))
-    return tuple(parts)
+    match = _VERSION_RE.match(version.strip())
+    if not match:
+        return ()
+    return tuple(int(part) for part in match.group(1).split("."))
 
 
 def _update_cache_path() -> Path:
-    cache_root = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache"))
+    xdg = os.environ.get("XDG_CACHE_HOME", "").strip()
+    cache_root = Path(xdg) if xdg and Path(xdg).is_absolute() else Path.home() / ".cache"
     return cache_root / "tldextract-rs" / "update_check.json"
 
 
@@ -94,20 +97,19 @@ def _maybe_notify_update(no_update_check: bool) -> None:
     try:
         if cache_path.is_file():
             cached = json.loads(cache_path.read_text(encoding="utf-8"))
-            if (
-                isinstance(cached, dict)
-                and now - float(cached.get("checked_at", 0)) < _UPDATE_CHECK_TTL_SECS
-            ):
-                val = cached.get("latest")
-                if isinstance(val, str):
-                    latest = val
+            if isinstance(cached, dict):
+                checked_at = float(cached.get("checked_at", 0))
+                if math.isfinite(checked_at) and 0 <= now - checked_at < _UPDATE_CHECK_TTL_SECS:
+                    val = cached.get("latest")
+                    if isinstance(val, str):
+                        latest = val
     except (OSError, ValueError, TypeError):
         pass
 
     if latest is None:
         try:
             with urllib.request.urlopen(_PYPI_JSON_URL, timeout=0.5) as resp:
-                data = json.loads(resp.read().decode("utf-8"))
+                data = json.loads(resp.read(_MAX_PYPI_RESPONSE_BYTES).decode("utf-8"))
             val = data.get("info", {}).get("version")
             if isinstance(val, str):
                 latest = val
@@ -116,10 +118,12 @@ def _maybe_notify_update(no_update_check: bool) -> None:
                     json.dumps({"checked_at": now, "latest": latest}),
                     encoding="utf-8",
                 )
-        except (OSError, ValueError, TypeError):
+        except (OSError, ValueError, TypeError, http.client.HTTPException):
             return
 
-    if latest and _parse_version(latest) > _parse_version(__version__):
+    latest_tuple = _parse_version(latest) if latest else ()
+    current_tuple = _parse_version(__version__)
+    if latest_tuple and current_tuple and latest_tuple > current_tuple:
         print(
             f"\n[notice] A new release of tldextract-rs is available: {__version__} -> {latest}\n"
             "[notice] To update, run: pip install --upgrade tldextract-rs",
@@ -130,8 +134,8 @@ def _maybe_notify_update(no_update_check: bool) -> None:
 def _iter_inputs(args: argparse.Namespace) -> list[str]:
     inputs: list[str] = []
     if args.file is not None:
-        text = args.file.read_text(encoding="utf-8")
-        inputs.extend(line.strip() for line in text.splitlines() if line.strip())
+        with args.file.open(encoding="utf-8") as fh:
+            inputs.extend(line.strip() for line in fh if line.strip())
 
     for url in args.urls:
         if url == "-":

@@ -5,9 +5,9 @@
 
 use std::sync::OnceLock;
 
-use pyo3::exceptions::PyValueError;
+use pyo3::exceptions::{PyTypeError, PyValueError};
 use pyo3::prelude::*;
-use pyo3::types::{PyString, PyTuple};
+use pyo3::types::{PyBytes, PyString, PyTuple};
 use tldextract_rs_core::{ExtractResult as CoreExtractResult, TldExtractor as CoreTldExtractor};
 
 static DEFAULT_EXTRACTOR: OnceLock<CoreTldExtractor> = OnceLock::new();
@@ -176,6 +176,11 @@ impl PyExtractResult {
 }
 
 fn collect_strings(obj: &Bound<'_, PyAny>) -> PyResult<Vec<String>> {
+    if obj.is_instance_of::<PyString>() || obj.is_instance_of::<PyBytes>() {
+        return Err(PyTypeError::new_err(
+            "expected an iterable of str, not a single str or bytes",
+        ));
+    }
     let iter = obj.try_iter()?;
     let mut out = Vec::new();
     for item in iter {

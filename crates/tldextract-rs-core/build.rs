@@ -30,11 +30,11 @@ struct FlatEdge {
 }
 
 fn insert_rule(root: &mut BuildNode, rule: &str, is_private: bool) {
+    if rule.split('.').any(|label| label.is_empty()) {
+        return;
+    }
     let mut node = root;
     for label in rule.rsplit('.') {
-        if label.is_empty() {
-            return;
-        }
         node = node.children.entry(label.to_lowercase()).or_default();
     }
     if is_private {

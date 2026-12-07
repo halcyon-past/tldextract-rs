@@ -245,7 +245,7 @@ def test_cli_update_notice_when_tty_and_cached(
         def __exit__(self, *args: object) -> None:
             return None
 
-        def read(self) -> bytes:
+        def read(self, _n: int = -1) -> bytes:
             return fake_body
 
     with patch("urllib.request.urlopen", return_value=_FakeResp()):
@@ -264,6 +264,18 @@ def test_cli_update_notice_when_tty_and_cached(
         assert "99.0.0" in capsys.readouterr().err
 
         rc = cli_main(["--no-update-check", "--domain-only", "https://example.com"])
+        assert rc == 0
+        assert capsys.readouterr().err == ""
+
+    # Pre-release versions (e.g. 99.0.0a1) and HTTPException must not trigger notice or crash
+    import http.client
+
+    (tmp_path / "tldextract-rs" / "update_check.json").write_text(
+        json.dumps({"checked_at": 1e18, "latest": "99.0.0a1"}),
+        encoding="utf-8",
+    )
+    with patch("urllib.request.urlopen", side_effect=http.client.RemoteDisconnected("closed")):
+        rc = cli_main(["--domain-only", "https://example.com"])
         assert rc == 0
         assert capsys.readouterr().err == ""
 
@@ -301,7 +313,13 @@ def test_negative_validation_and_type_errors() -> None:
     with pytest.raises(TypeError):
         extract_many(["https://example.com", 42])  # type: ignore[list-item]
     with pytest.raises(TypeError):
+        extract_many("https://example.com")
+    with pytest.raises(TypeError):
         extract_domains_many([None])  # type: ignore[list-item]
+    with pytest.raises(TypeError):
+        extract_domains_many(b"https://example.com")  # type: ignore[arg-type]
+    with pytest.raises(TypeError):
+        TLDExtract(extra_suffixes="uk")
 
     # extract_urllib with object lacking .netloc
     ext = TLDExtract()

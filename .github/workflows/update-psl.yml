@@ -20,9 +20,12 @@ jobs:
         id: fetch
         run: |
           TMP_PSL=$(mktemp)
-          curl -fsSL "https://publicsuffix.org/list/public_suffix_list.dat" -o "$TMP_PSL"
+          curl -fsSL --proto '=https' --tlsv1.2 "https://publicsuffix.org/list/public_suffix_list.dat" -o "$TMP_PSL"
           grep -q "===BEGIN ICANN DOMAINS===" "$TMP_PSL"
+          grep -q "===END ICANN DOMAINS===" "$TMP_PSL"
           grep -q "===BEGIN PRIVATE DOMAINS===" "$TMP_PSL"
+          grep -q "===END PRIVATE DOMAINS===" "$TMP_PSL"
+          [ "$(wc -l < "$TMP_PSL")" -gt 5000 ]
           mv "$TMP_PSL" crates/tldextract-rs-core/data/public_suffix_list.dat
           if git diff --quiet crates/tldextract-rs-core/data/public_suffix_list.dat; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
