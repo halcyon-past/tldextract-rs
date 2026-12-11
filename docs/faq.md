@@ -42,3 +42,19 @@ domains = extract_domains_many(urls)  # releases the GIL and runs across all CPU
 ### Does `tldextract-rs` work in Docker, AWS Lambda, or air-gapped environments?
 
 Yes. Because the Mozilla Public Suffix List is compiled into a static Rust trie at build time, `tldextract-rs` requires no network access, no writable cache directory, and no runtime dependencies.
+
+### How is the bundled Public Suffix List kept up to date?
+
+An automated GitHub Actions workflow checks the upstream Mozilla Public Suffix List weekly and opens a pull request against `main` whenever the list changes. Those snapshot updates ship in regular `tldextract-rs` releases rather than cutting a new PyPI release for every upstream PSL commit.
+
+If you need a newly added TLD or private suffix immediately between releases, you do not need to wait for a new wheel:
+
+```python
+from tldextract_rs import TLDExtract
+
+# Add specific suffixes immediately
+ext = TLDExtract(extra_suffixes=["newtld"])
+
+# Or load a newer local PSL snapshot file
+ext = TLDExtract(suffix_list_urls=["file:///path/to/public_suffix_list.dat"])
+```
