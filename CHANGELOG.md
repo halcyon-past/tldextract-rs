@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- Support for loading custom local Public Suffix List `.dat` files via `TLDExtract(suffix_list_urls=["file:///..."])` (with `UserWarning` fallback for remote `http(s)://` URLs).
+- Real-world 5M-URL and 8-thread crawler stress test suite in `stress_test/run_stress_test.py` and updated benchmark documentation.
+- Terminal demo GIF (`docs/assets/demo.gif`) in `README.md` and benchmark docs.
+- FAQ documentation for Public Suffix List update cadence and between-release `extra_suffixes` / `file://` usage.
+
+### Changed
+- Scheduled automated Public Suffix List snapshot update workflow (`.github/workflows/update-psl.yml`) to run weekly.
+
 ## [0.1.0] - 2026-12-07
 
 ### Added
