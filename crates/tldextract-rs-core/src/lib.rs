@@ -3,6 +3,45 @@
 #![warn(missing_docs)]
 
 //! Pure-Rust, zero-copy-trie URL/domain extraction library compatible with Python's `tldextract`.
+//!
+//! # Quick Start
+//!
+//! ```
+//! use tldextract_rs_core::TldExtractor;
+//!
+//! let extractor = TldExtractor::new();
+//! let res = extractor.extract("https://forums.news.bbc.co.uk/article/123", None);
+//!
+//! assert_eq!(res.subdomain, "forums.news");
+//! assert_eq!(res.domain, "bbc");
+//! assert_eq!(res.suffix, "co.uk");
+//! assert_eq!(res.registered_domain(), "bbc.co.uk");
+//! assert_eq!(res.fqdn(), "forums.news.bbc.co.uk");
+//! ```
+//!
+//! # Batch Extraction & Custom Suffixes
+//!
+//! ```
+//! use tldextract_rs_core::TldExtractor;
+//!
+//! # fn main() -> Result<(), tldextract_rs_core::TldExtractError> {
+//! let extractor = TldExtractor::builder()
+//!     .include_private(true)
+//!     .extra_suffixes(["internal"])
+//!     .build()?;
+//!
+//! let domains = extractor.extract_domains_many(
+//!     &[
+//!         "https://docs.rs/tldextract-rs-core",
+//!         "https://service.internal:8080/health",
+//!         "http://127.0.0.1:3000",
+//!     ],
+//!     None,
+//! );
+//! assert_eq!(domains, vec!["docs.rs", "service.internal", ""]);
+//! # Ok(())
+//! # }
+//! ```
 
 /// Error types for `tldextract-rs-core`.
 pub mod error;

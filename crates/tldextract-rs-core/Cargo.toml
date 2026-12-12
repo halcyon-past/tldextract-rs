@@ -7,7 +7,19 @@ license.workspace = true
 authors.workspace = true
 repository.workspace = true
 homepage.workspace = true
+documentation = "https://docs.rs/tldextract-rs-core"
+readme = "README.md"
 description.workspace = true
+keywords = ["tldextract", "public-suffix", "psl", "domain", "url"]
+categories = ["network-programming", "parsing", "web-programming"]
+include = [
+    "src/**/*",
+    "tests/**/*",
+    "data/public_suffix_list.dat",
+    "build.rs",
+    "Cargo.toml",
+    "README.md",
+]
 build = "build.rs"
 
 [dependencies]
