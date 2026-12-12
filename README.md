@@ -28,11 +28,21 @@ Extract subdomains, domains, and public suffixes 100x+ faster—with a 1-line sw
 
 ## Installation
 
+### Python (PyPI)
+
 ```bash
 pip install tldextract-rs
 ```
 
 Requires Python 3.10–3.13 (including free-threaded `3.13t`). Pre-built `abi3` wheels are published for Linux (`manylinux` & `musllinux`, `x86_64` & `aarch64`), macOS (`x86_64` & `arm64`), and Windows (`x86_64`).
+
+### Rust (`crates.io`)
+
+```bash
+cargo add tldextract-rs-core
+```
+
+See [`crates/tldextract-rs-core/README.md`](crates/tldextract-rs-core/README.md) and [docs.rs/tldextract-rs-core](https://docs.rs/tldextract-rs-core) for Rust API usage.
 
 ---
 
@@ -150,6 +160,6 @@ See [Benchmarks](docs/benchmarks.md) and [`benchmarks/bench_tldextract.py`](benc
 
 ## Credits
 
-**Created by [Aritro Saha](https://aritro.cloud)** · [Documentation](https://tldextract-rs.aritro.cloud/) · [PyPI](https://pypi.org/project/tldextract-rs/) · [GitHub](https://github.com/halcyon-past/tldextract-rs)
+**Created by [Aritro Saha](https://aritro.cloud)** · [Documentation](https://tldextract-rs.aritro.cloud/) · [PyPI](https://pypi.org/project/tldextract-rs/) · [crates.io](https://crates.io/crates/tldextract-rs-core) · [GitHub](https://github.com/halcyon-past/tldextract-rs)
 
 Inspired by and API-compatible with [`john-kurkowski/tldextract`](https://github.com/john-kurkowski/tldextract) and the [Mozilla Public Suffix List](https://publicsuffix.org/).

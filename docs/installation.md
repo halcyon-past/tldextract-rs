@@ -23,6 +23,18 @@ Because `dependencies = []`, installing `tldextract-rs` pulls **zero** third-par
 
 ---
 
+## From crates.io (Rust)
+
+To use the pure-Rust core directly in a Rust project, add [`tldextract-rs-core`](https://crates.io/crates/tldextract-rs-core):
+
+```bash
+cargo add tldextract-rs-core
+```
+
+API documentation is available on [docs.rs/tldextract-rs-core](https://docs.rs/tldextract-rs-core).
+
+---
+
 ## Building from Source
 
 If no wheel is available for your platform, `pip` will build from the source distribution using Rust (`1.80+`) and `maturin`:

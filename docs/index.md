@@ -56,4 +56,4 @@ assert result.fqdn == "forums.news.bbc.co.uk"
 
 ---
 
-**Created by [Aritro Saha](https://aritro.cloud)** · [GitHub](https://github.com/halcyon-past/tldextract-rs) · [PyPI](https://pypi.org/project/tldextract-rs/)
+**Created by [Aritro Saha](https://aritro.cloud)** · [GitHub](https://github.com/halcyon-past/tldextract-rs) · [PyPI](https://pypi.org/project/tldextract-rs/) · [crates.io](https://crates.io/crates/tldextract-rs-core)
