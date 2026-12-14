@@ -58,7 +58,7 @@ jobs:
           commit-message: "chore(psl): update Public Suffix List snapshot"
           title: "chore(psl): update Public Suffix List snapshot"
           body: |
-            Automated daily update of `crates/tldextract-rs-core/data/public_suffix_list.dat` from `https://publicsuffix.org/list/public_suffix_list.dat`.
+            Automated weekly update of `crates/tldextract-rs-core/data/public_suffix_list.dat` from `https://publicsuffix.org/list/public_suffix_list.dat`.
 
             - Verified `===BEGIN ICANN DOMAINS===` and `===BEGIN PRIVATE DOMAINS===` markers.
             - Verified `cargo test --workspace --exclude tldextract-rs-py` passes against the updated static trie.
