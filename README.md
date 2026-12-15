@@ -112,25 +112,42 @@ cat urls.txt | tldextract-rs --json
 
 ## Benchmarks
 
-Reproducible comparison of **`tldextract-rs` `0.1.0`** vs. **`tldextract` `5.4.0`** on **Apple M3 (8 cores, macOS, Python 3.12)** using [`benchmarks/bench_tldextract.py`](benchmarks/bench_tldextract.py) and [`stress_test/run_stress_test.py`](stress_test/run_stress_test.py):
+Reproducible comparison of **`tldextract-rs` `0.1.0`** vs. **`tldextract` `5.4.0`** on **Apple M3 (8 cores, 8 GB RAM, macOS, Python 3.12)** using [`benchmarks/bench_tldextract.py`](benchmarks/bench_tldextract.py) and [`stress_test/run_stress_test.py`](stress_test/run_stress_test.py):
 
 ```bash
 uv run python benchmarks/bench_tldextract.py
 uv run python stress_test/run_stress_test.py
 ```
 
-| Benchmark (Dataset) | `tldextract 5.4.0` (Python) | `tldextract-rs 0.1.0` (Rust) | Speedup / Delta |
-| :--- | :--- | :--- | :--- |
-| **Cold start + 1st extract** | 88.34 ms | **0.83 ms** | **106.35x faster** |
-| **Peak process RSS (subprocess)** | 43.05 MB | **18.94 MB** | **2.27x smaller RSS** |
-| **Single-URL loop (100k URLs)** | 0.205 s (488k URLs/s) | **0.032 s (3.09M URLs/s)** | **6.33x faster** |
-| **Single-URL loop (1M URLs)** | 2.061 s (485k URLs/s) | **0.330 s (3.03M URLs/s)** | **6.25x faster** |
-| **Batch (`extract_many`, 1M URLs)** | — | **0.173 s (5.78M URLs/s)** | Multi-core `rayon` |
-| **Domain fast path (`extract_domains_many`, 1M URLs)** | — | **0.140 s (7.15M URLs/s)** | Zero-object `rayon` |
-| **Real-world 5M URLs (`extract_domains_many` vs loop)** | 10.761 s (465k URLs/s) | **0.719 s (6.95M URLs/s)** | **14.96x faster** |
-| **8-thread crawler (200k diverse URLs)** | 0.412 s | **0.017 s** | **23.64x faster** (GIL-free) |
+| Benchmark | Dataset | `tldextract 5.4.0` (Python) | `tldextract-rs 0.1.0` (Rust) | Speedup / Delta |
+| :--- | :--- | :--- | :--- | :--- |
+| **Cold start + 1st extract** | 1 URL (fresh subprocess) | 88.34 ms | **0.83 ms** | **106.35x faster** |
+| **Peak process RSS** | 1 URL (fresh subprocess) | 43.05 MB | **18.94 MB** | **2.27x smaller RSS** |
+| **Single-URL loop** | 100k URLs | 0.205 s (488k URLs/s) | **0.032 s (3.09M URLs/s)** | **6.33x faster** |
+| **Single-URL loop** | 1M URLs | 2.061 s (485k URLs/s) | **0.330 s (3.03M URLs/s)** | **6.25x faster** |
+| **Batch (`extract_many`)** | 1M URLs | — | **0.173 s (5.78M URLs/s)** | Multi-core `rayon` |
+| **Domain fast path (`extract_domains_many`)** | 1M URLs | — | **0.140 s (7.15M URLs/s)** | Zero-object `rayon` |
+| **Real-world diverse URLs (`extract_domains_many` vs loop)** | 5M URLs | 10.761 s (465k URLs/s) | **0.719 s (6.95M URLs/s)** | **14.96x faster** |
+| **8-thread crawler** | 200k diverse URLs | 0.412 s | **0.017 s** | **23.64x faster** (GIL-free) |
 
-See [Benchmarks](docs/benchmarks.md) and [`benchmarks/bench_tldextract.py`](benchmarks/bench_tldextract.py) for methodology and reproducible commands.
+See [Benchmarks](docs/benchmarks.md) and [`benchmarks/bench_tldextract.py`](benchmarks/bench_tldextract.py) for full methodology and reproducible commands.
+
+---
+
+## Architecture & Design Choices
+
+```mermaid
+flowchart LR
+    Py["Python Caller"] --> PyO3["PyO3 Binding (GIL released for batch)"]
+    PyO3 --> Rayon["Rayon Thread Pool"]
+    Rayon --> Trie["Static Compile-Time PSL Trie"]
+    Trie --> Out["Zero-Copy / Minimal-Alloc Result"]
+```
+
+- **Why `abi3` wheels (`abi3-py310`):** Compiling once against the Python Stable ABI produces a single wheel per OS/architecture across Python 3.10–3.13+ (including free-threaded `3.13t`) instead of a large per-version CI build matrix. The trade-off is avoiding version-specific CPython internal APIs, which fits a self-contained string/URL parser cleanly.
+- **Why a compile-time static PSL trie:** Embedding the Public Suffix List directly into the compiled binary yields `~0.83 ms` cold starts and zero runtime network or filesystem I/O (ideal for Docker, AWS Lambda, and air-gapped environments). The trade-off is that upstream ICANN/PSL updates require either a newer wheel release—mitigated by our weekly [automated PSL update workflow](.github/workflows/update-psl.yml)—or passing `extra_suffixes` / `suffix_list_urls=["file://..."]` between releases.
+
+See [`docs/adr/`](docs/adr/README.md) for the full Architecture Decision Records.
 
 ---
 
