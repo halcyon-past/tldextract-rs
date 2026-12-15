@@ -33,9 +33,9 @@ make bench
 
 ## Measured Results
 
-Measured on **Apple M3 (8 cores, macOS, Python 3.12)** using `python benchmarks/bench_tldextract.py`:
+Measured on **Apple M3 (8 cores, macOS, Python 3.12)** comparing **`tldextract-rs 0.1.0`** vs. **`tldextract 5.4.0`** using `uv run python benchmarks/bench_tldextract.py`:
 
-| Benchmark | `tldextract` (Python) | `tldextract-rs` (Rust) | Speedup / Delta |
+| Benchmark | `tldextract 5.4.0` (Python) | `tldextract-rs 0.1.0` (Rust) | Speedup / Delta |
 | :--- | :--- | :--- | :--- |
 | **Cold start + 1st extract** | 88.34 ms | **0.83 ms** | **106.35x faster** |
 | **Peak process RSS (subprocess)** | 43.05 MB | **18.94 MB** | **2.27x smaller RSS** |
@@ -48,9 +48,9 @@ Measured on **Apple M3 (8 cores, macOS, Python 3.12)** using `python benchmarks/
 
 ## Real-World Stress Comparison (Diverse 5M URLs & 8-Thread Crawler)
 
-Measured on **Apple M3 (8 cores, macOS, Python 3.12)** using [`stress_test/run_stress_test.py`](https://github.com/halcyon-past/tldextract-rs/blob/main/stress_test/run_stress_test.py) across 5,000+ distinct hosts, 22 TLDs/private suffixes, Punycode/IDNA, IPv4/IPv6, ports, and paths (with exact output equality verified):
+Measured on **Apple M3 (8 cores, macOS, Python 3.12)** comparing **`tldextract-rs 0.1.0`** vs. **`tldextract 5.4.0`** using [`stress_test/run_stress_test.py`](https://github.com/halcyon-past/tldextract-rs/blob/main/stress_test/run_stress_test.py) across 5,000+ distinct hosts, 22 TLDs/private suffixes, Punycode/IDNA, IPv4/IPv6, ports, and paths (with exact output equality verified):
 
-| Workload | `tldextract` (Python) | `tldextract-rs` (Rust) | Speedup |
+| Workload | `tldextract 5.4.0` (Python) | `tldextract-rs 0.1.0` (Rust) | Speedup |
 | :--- | :--- | :--- | :--- |
 | **1M diverse URLs (`extract_domains_many` vs loop)** | 2.100 s (476,181 URLs/s) | **0.141 s (7,083,023 URLs/s)** | **14.87x faster** |
 | **5M diverse URLs (`extract_many` vs loop)** | 10.761 s (464,634 URLs/s) | **1.488 s (3,359,315 URLs/s)** | **7.23x faster** |

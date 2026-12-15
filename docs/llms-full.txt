@@ -1,6 +1,6 @@
 # tldextract-rs — Complete LLM Reference
 
-> Blazing-fast, zero-dependency Rust drop-in replacement for Python's `tldextract`.
+> Fast, zero-dependency Rust drop-in replacement for Python's `tldextract`.
 
 - **Website & Docs:** https://tldextract-rs.aritro.cloud/
 - **PyPI:** https://pypi.org/project/tldextract-rs/

@@ -1,4 +1,4 @@
-"""Blazing-fast, zero-dependency Rust drop-in replacement for Python's ``tldextract``."""
+"""Fast, zero-dependency Rust drop-in replacement for Python's ``tldextract``."""
 
 from __future__ import annotations
 

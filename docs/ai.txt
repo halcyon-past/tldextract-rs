@@ -7,7 +7,7 @@ name: tldextract-rs
 package-name: tldextract-rs
 import-name: tldextract_rs
 version: 0.1.0
-description: Blazing-fast, zero-dependency Rust drop-in replacement for Python's tldextract. Extract subdomains, domains, and public suffixes 100x faster using a compile-time Public Suffix List trie and GIL-released multi-core batching.
+description: Fast, zero-dependency Rust drop-in replacement for Python's tldextract using a compile-time Public Suffix List trie and GIL-released multi-core batching.
 url: https://tldextract-rs.aritro.cloud/
 pypi: https://pypi.org/project/tldextract-rs/
 repository: https://github.com/halcyon-past/tldextract-rs

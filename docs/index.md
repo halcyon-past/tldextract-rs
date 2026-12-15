@@ -1,13 +1,13 @@
 ---
-title: tldextract-rs — Blazing-Fast Rust Drop-In Replacement for Python tldextract
-description: Extract subdomains, domains, and public suffixes 100x faster in Python using Rust, PyO3, and a compile-time Public Suffix List trie. Zero dependencies, GIL-free batching.
+title: tldextract-rs — Zero-Dependency Rust Drop-In Replacement for Python tldextract
+description: Extract subdomains, domains, and public suffixes in Python using Rust, PyO3, and a compile-time Public Suffix List trie. Zero dependencies, GIL-free batching.
 ---
 
 # tldextract-rs
 
 ![tldextract-rs — Rust-Powered Public Suffix & URL Domain Extraction for Python](assets/banner.jpg)
 
-**Blazing-fast, zero-dependency Rust drop-in replacement for Python's `tldextract`.**
+**Fast, zero-dependency Rust drop-in replacement for Python's `tldextract`.**
 
 `tldextract-rs` accurately separates a URL's subdomain, domain, and public suffix using the Mozilla Public Suffix List (PSL) — powered by a `#![forbid(unsafe_code)]` Rust core, a compile-time static PSL trie, and GIL-released multi-core batching.
 

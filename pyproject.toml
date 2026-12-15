@@ -5,7 +5,7 @@ build-backend = "maturin"
 [project]
 name = "tldextract-rs"
 version = "0.1.0"
-description = "Blazing-fast, zero-dependency Rust drop-in replacement for tldextract. Extract subdomains, domains, and public suffixes 100x faster—with 1-line swap and GIL-free batching."
+description = "Fast, zero-dependency Rust drop-in replacement for tldextract with a 1-line swap, compile-time PSL trie, and GIL-free batching."
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.10"

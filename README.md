@@ -10,9 +10,9 @@
 [![forbid(unsafe_code)](https://img.shields.io/badge/rust-forbid(unsafe__code)-brightgreen.svg)](https://tldextract-rs.aritro.cloud/adr/0004-zero-unsafe-and-zero-python-deps/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-**Blazing-fast, zero-dependency Rust drop-in replacement for Python's `tldextract`.**
+**Fast, zero-dependency Rust drop-in replacement for Python's `tldextract`.**
 
-Extract subdomains, domains, and public suffixes 100x+ faster—with a 1-line swap, zero Python runtime dependencies, compile-time Public Suffix List (PSL) trie, and GIL-released multi-core batch processing.
+Extract subdomains, domains, and public suffixes with a 1-line swap, zero Python runtime dependencies, a compile-time Public Suffix List (PSL) trie, and GIL-released multi-core batch processing. See [Benchmarks](#benchmarks) below for reproducible comparisons against `tldextract` `5.4.0`.
 
 ---
 
@@ -112,9 +112,14 @@ cat urls.txt | tldextract-rs --json
 
 ## Benchmarks
 
-Measured on **Apple M3 (8 cores, macOS, Python 3.12)** via [`benchmarks/bench_tldextract.py`](benchmarks/bench_tldextract.py):
+Reproducible comparison of **`tldextract-rs` `0.1.0`** vs. **`tldextract` `5.4.0`** on **Apple M3 (8 cores, macOS, Python 3.12)** using [`benchmarks/bench_tldextract.py`](benchmarks/bench_tldextract.py) and [`stress_test/run_stress_test.py`](stress_test/run_stress_test.py):
 
-| Benchmark | `tldextract` (Python) | `tldextract-rs` (Rust) | Speedup / Delta |
+```bash
+uv run python benchmarks/bench_tldextract.py
+uv run python stress_test/run_stress_test.py
+```
+
+| Benchmark (Dataset) | `tldextract 5.4.0` (Python) | `tldextract-rs 0.1.0` (Rust) | Speedup / Delta |
 | :--- | :--- | :--- | :--- |
 | **Cold start + 1st extract** | 88.34 ms | **0.83 ms** | **106.35x faster** |
 | **Peak process RSS (subprocess)** | 43.05 MB | **18.94 MB** | **2.27x smaller RSS** |
