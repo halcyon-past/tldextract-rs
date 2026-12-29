@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "tldextract-rs"
-version = "0.1.0"
+version = "0.2.0"
 description = "Fast, zero-dependency Rust drop-in replacement for tldextract with a 1-line swap, compile-time PSL trie, and GIL-free batching."
 readme = "README.md"
 license = { file = "LICENSE" }

@@ -6,7 +6,7 @@
 name: tldextract-rs
 package-name: tldextract-rs
 import-name: tldextract_rs
-version: 0.1.0
+version: 0.2.0
 description: Fast, zero-dependency Rust drop-in replacement for Python's tldextract using a compile-time Public Suffix List trie and GIL-released multi-core batching.
 url: https://tldextract-rs.aritro.cloud/
 pypi: https://pypi.org/project/tldextract-rs/
