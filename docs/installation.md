@@ -1,6 +1,6 @@
 ---
 title: Installation — tldextract-rs
-description: Install tldextract-rs via pip on Linux, macOS, and Windows (Python 3.10–3.13 & 3.13t) with zero runtime dependencies.
+description: Install tldextract-rs via pip or conda-forge on Linux, macOS, and Windows with zero runtime dependencies.
 ---
 
 # Installation
@@ -20,6 +20,25 @@ pip install tldextract-rs
 - **Windows**: `x86_64`
 
 Because `dependencies = []`, installing `tldextract-rs` pulls **zero** third-party Python packages.
+
+---
+
+## From conda-forge
+
+Install [`tldextract-rs` from conda-forge](https://anaconda.org/conda-forge/tldextract-rs):
+
+```bash
+conda install -c conda-forge tldextract-rs
+```
+
+Or with `mamba` / `pixi`:
+
+```bash
+mamba install -c conda-forge tldextract-rs
+pixi add tldextract-rs
+```
+
+Packages are built and maintained on [`conda-forge/tldextract-rs-feedstock`](https://github.com/conda-forge/tldextract-rs-feedstock).
 
 ---
 

@@ -4,6 +4,7 @@
 
 - **Website & Docs:** https://tldextract-rs.aritro.cloud/
 - **PyPI:** https://pypi.org/project/tldextract-rs/
+- **conda-forge:** https://anaconda.org/conda-forge/tldextract-rs
 - **Repository:** https://github.com/halcyon-past/tldextract-rs
 - **Author:** [Aritro Saha](https://aritro.cloud) ([Wikidata Q141715213](https://www.wikidata.org/wiki/Q141715213))
 
@@ -13,12 +14,14 @@
 2. `#![forbid(unsafe_code)]` & zero `.unwrap()` / `.expect()` in Rust library code.
 3. 100% upstream `tldextract` API & Public Suffix List (PSL) parity.
 4. Never hold the Python GIL during batch work (`py.allow_threads` + `rayon`).
-5. Static compile-time PSL trie works offline by default (~883 KB compiled binary, ~0.66 ms cold start).
+5. Static compile-time PSL trie works offline by default (~883 KB compiled binary, ~0.83 ms cold start).
 
 ## Installation
 
 ```bash
 pip install tldextract-rs
+# or via conda-forge:
+conda install -c conda-forge tldextract-rs
 ```
 
 ## Quick Start

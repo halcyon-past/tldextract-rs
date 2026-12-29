@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Terminal demo GIF (`docs/assets/demo.gif`) in `README.md` and benchmark docs.
 - FAQ documentation for Public Suffix List update cadence and between-release `extra_suffixes` / `file://` usage.
 - `crates.io` publishing readiness for `tldextract-rs-core` (`crates/tldextract-rs-core/README.md`, crate metadata, runnable doc-tests, and `.github/workflows/publish-crate.yml`).
+- `conda-forge` distribution (`conda install -c conda-forge tldextract-rs` via `conda-forge/tldextract-rs-feedstock`).
 
 ### Changed
 - Scheduled automated Public Suffix List snapshot update workflow (`.github/workflows/update-psl.yml`) to run weekly.

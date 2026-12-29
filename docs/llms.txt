@@ -15,6 +15,7 @@
 - [FAQ](https://tldextract-rs.aritro.cloud/faq/)
 - [Architecture Decision Records](https://tldextract-rs.aritro.cloud/adr/)
 - [PyPI Package](https://pypi.org/project/tldextract-rs/)
+- [conda-forge Package](https://anaconda.org/conda-forge/tldextract-rs)
 - [GitHub Repository](https://github.com/halcyon-past/tldextract-rs)
 
 ## Author

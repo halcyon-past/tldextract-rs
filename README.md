@@ -6,6 +6,7 @@
 
 [![CI](https://github.com/halcyon-past/tldextract-rs/actions/workflows/ci.yml/badge.svg)](https://github.com/halcyon-past/tldextract-rs/actions/workflows/ci.yml)
 [![PyPI version](https://img.shields.io/pypi/v/tldextract-rs)](https://pypi.org/project/tldextract-rs/)
+[![conda-forge](https://img.shields.io/conda/vn/conda-forge/tldextract-rs.svg)](https://anaconda.org/conda-forge/tldextract-rs)
 [![Python versions](https://img.shields.io/pypi/pyversions/tldextract-rs)](https://pypi.org/project/tldextract-rs/)
 [![forbid(unsafe_code)](https://img.shields.io/badge/rust-forbid(unsafe__code)-brightgreen.svg)](https://tldextract-rs.aritro.cloud/adr/0004-zero-unsafe-and-zero-python-deps/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
@@ -35,6 +36,17 @@ pip install tldextract-rs
 ```
 
 Requires Python 3.10–3.13 (including free-threaded `3.13t`). Pre-built `abi3` wheels are published for Linux (`manylinux` & `musllinux`, `x86_64` & `aarch64`), macOS (`x86_64` & `arm64`), and Windows (`x86_64`).
+
+### Python (`conda-forge`)
+
+```bash
+conda install -c conda-forge tldextract-rs
+# or with mamba / pixi:
+mamba install -c conda-forge tldextract-rs
+pixi add tldextract-rs
+```
+
+Maintained on [`conda-forge/tldextract-rs-feedstock`](https://github.com/conda-forge/tldextract-rs-feedstock).
 
 ### Rust (`crates.io`)
 
@@ -182,6 +194,6 @@ See [`docs/adr/`](docs/adr/README.md) for the full Architecture Decision Records
 
 ## Credits
 
-**Created by [Aritro Saha](https://aritro.cloud)** · [Documentation](https://tldextract-rs.aritro.cloud/) · [PyPI](https://pypi.org/project/tldextract-rs/) · [crates.io](https://crates.io/crates/tldextract-rs-core) · [GitHub](https://github.com/halcyon-past/tldextract-rs)
+**Created by [Aritro Saha](https://aritro.cloud)** · [Documentation](https://tldextract-rs.aritro.cloud/) · [PyPI](https://pypi.org/project/tldextract-rs/) · [conda-forge](https://anaconda.org/conda-forge/tldextract-rs) · [crates.io](https://crates.io/crates/tldextract-rs-core) · [GitHub](https://github.com/halcyon-past/tldextract-rs)
 
 Inspired by and API-compatible with [`john-kurkowski/tldextract`](https://github.com/john-kurkowski/tldextract) and the [Mozilla Public Suffix List](https://publicsuffix.org/).
